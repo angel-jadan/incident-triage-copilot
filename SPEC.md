@@ -74,8 +74,8 @@ Incidents are never stored: every query rebuilds them from the session's file wi
 | `MAX_ALERTS` | 10000 | Most alerts accepted in one file: the lines left after trailing blank lines are removed (blank lines inside the file count). |
 | `DATA_DIR` | `/data` | Where session files live. |
 
-**Authentication.** The four data endpoints need the header `X-API-Key`; `GET /health` does not. Unknown routes and wrong methods answer `404 not_found` / `405 method_not_allowed` without looking at the key.
-- The service refuses to start (non-zero exit) if `API_KEYS` is unset, blank, has an empty entry (`a,b,`) or has a key shorter than 32 characters after trimming whitespace. It fails closed: an empty key never matches an absent or empty header.
+**Authentication.** The four data endpoints need the header `X-API-Key`; `GET /health` does not. Unknown routes and wrong methods answer `404 not_found` / `405 method_not_allowed` without looking at the key; a trailing slash (`/incidents/`) is an unknown route, never a redirect.
+- The service refuses to start (non-zero exit) if `DATA_DIR` is not an existing writable directory, or if `API_KEYS` is unset, blank, has an empty entry (`a,b,`) or has a key shorter than 32 characters after trimming whitespace. It fails closed: an empty key never matches an absent or empty header.
 - Keys are compared as SHA-256 digests with `hmac.compare_digest` against every configured key, with no early exit. A missing or unknown key gets `401 unauthorized` with the same body in both cases, so the response never reveals whether a key exists. Keys are never logged or written to disk.
 - **ASSUMPTION:** the sample key in `.env.example` and the README is public and only for the local demo. It is at least 32 characters, and the service logs a warning at startup (without printing the key) when it is active. The sample key is a constant in the code, and a test checks that it equals the value in `.env.example`.
 - **Technical debt (deliberate):** TLS is terminated by the platform in front of `127.0.0.1:8000`, and there is no rate limit or lockout on repeated `401`s (platform level).
@@ -93,8 +93,9 @@ Incidents are never stored: every query rebuilds them from the session's file wi
 2. `415 unsupported_media_type`: the media type, compared without parameters (`text/plain; charset=utf-8` is fine), is not `application/x-ndjson` or `text/plain`, or the request has a `Content-Encoding` other than `identity` (a body is never decompressed).
 3. `413 payload_too_large`: `Content-Length` above `MAX_UPLOAD_BYTES`, or the bytes actually streamed pass it (a chunked body has no length).
 4. `400 empty_body`: the body is empty or only whitespace.
-5. `422 not_jsonl`: the body contains a NUL byte, or no non-blank line is a JSON object (a CSV, HTML or plain text).
-6. `413 payload_too_large`: more than `MAX_ALERTS` alerts (the detail says which limit). *Why:* every degraded line is its own incident (4.6), so a 5 MiB file of short garbage lines would otherwise give over 100000 incidents per query.
+5. `422 not_jsonl`: the body contains a NUL byte.
+6. `413 payload_too_large`: more than `MAX_ALERTS` alerts (the detail says which limit). Lines are counted on the raw bytes, before anything is parsed or written, and the parse runs off the event loop. *Why:* every degraded line is its own incident (4.6), so a 5 MiB file of short garbage lines would otherwise cost millions of alerts to parse and give over 100000 incidents per query.
+7. `422 not_jsonl`: no non-blank line is a JSON object (a CSV, HTML or plain text).
 
 Otherwise the file is accepted as-is, because 3 and 4.6 never drop alerts, and the answer is `200`:
 `{"alerts_read", "degraded", "incidents", "duplicates_collapsed", "problems_total", "problems": [{"line", "reason"}]}`.
@@ -113,7 +114,7 @@ Whole-file rejection exists only here: the CLI ingests any file.
 | `numeric_timestamp` | `timestamp` is an epoch number: converted, but still degraded. |
 | `unknown_severity` | `severity` is a present, non-blank string that is not one of the six values (an absent or blank one gets only `missing_field:severity`). |
 
-**Queries.** All dates are ISO 8601 UTC. `severity` is case-insensitive, `status` is one of `open|resolved|stale`, `service` is lowercased and an unknown service gives an empty list, and `{id}` is case-insensitive (all as in the CLI). A bad `severity` or `status` gets `422 invalid_filter`.
+**Queries.** All dates are ISO 8601 UTC. `severity` is case-insensitive, `status` is one of `open|resolved|stale`, `service` is lowercased and an unknown service gives an empty list, and `{id}` is case-insensitive (all as in the CLI). A bad `severity` or `status` gets `422 invalid_filter`, whether or not the key has a session.
 - List: `{"count", "incidents": [{"id", "severity", "status", "services", "hosts", "first_seen", "last_seen", "alert_count", "flapping"}]}`.
 - Detail: the list fields plus `severity_reason`, `summary` and `alerts: [{"timestamp", "service", "host", "check", "severity", "message", "degraded"}]`. `message` is already sanitized (3); `raw` is never exposed.
 - Counts: `{"total", "by_severity": {"SEV1".."SEV4"}, "by_status": {"open", "resolved", "stale"}}`; every key is always present, even with 0. `/incidents/counts` is declared before `/incidents/{id}`.
@@ -124,7 +125,8 @@ Whole-file rejection exists only here: the CLI ingests any file.
 - A session is one file, `<DATA_DIR>/<sha256 hex digest of the key>.jsonl`. The name is only the hex digest, so it can never contain a path separator, and the key itself is never written to disk. **ASSUMPTION:** the digest is unsalted because keys are at least 32 characters (5.2).
 - An upload is written to a temporary file in `DATA_DIR` (same filesystem, so the rename is atomic), named `<digest>.<random>.tmp` so it can never be read as a session, and then renamed over the session file. A rejected upload leaves the previous file untouched.
 - A session lives 24 h from its last upload. A reader treats a file whose age is more than 24 h as absent (`no_session`) even if it has not been deleted yet.
-- `python -m triage.purge` deletes session files older than 24 h and temporary files older than 1 h (left by a crashed upload). It reads the modification time again right before each delete, so an upload that lands during a purge is never removed. The `purge` service runs it every hour.
+- `python -m triage.purge` deletes session files older than 24 h and temporary files older than 1 h (left by a crashed upload). It reads the modification time again right before each delete, so an upload that lands during a purge is never removed. It only deletes names this service writes (`<64 hex>.jsonl`, `<64 hex>.<16 hex>.tmp`), so a wrong `DATA_DIR` cannot lose other files, and it skips a file it cannot delete. The `purge` service runs it every hour.
+- **ASSUMPTION:** the API is supported on Linux (the Docker image). On Windows a file that is open cannot be replaced or deleted, so an upload during a query of the same session can fail with `500`.
 - **Technical debt (deliberate):** one file per key, with no upload history and no multiple uploads. If the API evolves (history, upload ids, a database), this is the part to replace.
 - **Technical debt (deliberate):** no pagination or text search. `MAX_ALERTS` bounds the response to at most 10000 incidents (a few MB), so pagination is not needed for it; 350 alerts form 87 incidents.
 
