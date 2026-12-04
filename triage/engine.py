@@ -14,7 +14,8 @@ DEPENDENCIES = {
     "orders-api": ["checkout-web"],
 }
 _NUMBER = re.compile(r"\d+(?:\.\d+)?")
-_CLOSURE = re.compile(r"recovered|succeeded|completed|promoted|resolved", re.I)
+_CLOSURE = re.compile(r"\b(recovered|succeeded|completed|promoted|resolved)\b", re.I)
+_NEGATION = re.compile(r"\b(not|no|never|unable|cannot)\b|n't\b", re.I)  # 'not recovered' is not a closure
 FLAP_TRANSITIONS, FLAP_WINDOW = 4, timedelta(minutes=30)
 
 
@@ -26,7 +27,8 @@ def is_closure(a: Alert) -> bool:
     if a.severity in ("ok", "resolved"):
         return True
     # message is untrusted input: a high/critical alert never counts as a closure because of its text
-    return a.severity not in ("high", "critical") and bool(_CLOSURE.search(a.message))
+    return (a.severity not in ("high", "critical") and bool(_CLOSURE.search(a.message))
+            and not _NEGATION.search(a.message))
 
 
 def _order(a: Alert) -> tuple:

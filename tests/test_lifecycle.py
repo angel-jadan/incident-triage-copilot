@@ -86,3 +86,13 @@ def test_all_synthetic_timestamps_still_computes_status():
     now = datetime(2030, 1, 1, tzinfo=timezone.utc)
     inc = build_incidents([parse_line("not json", 0, now)])
     assert inc[0].status == "open"
+
+
+def test_closure_rejects_negations_and_partial_words():
+    for msg in ("not recovered", "unresolved", "never completed", "Failover could not be completed", "it isn't resolved"):
+        assert not is_closure(alert(severity="info", message=msg)), msg
+
+
+def test_closure_still_accepts_plain_recovery_text():
+    for msg in ("Recovered.", "Failover completed, new primary up", "Replica promoted, lag 0s", "Probe SUCCEEDED"):
+        assert is_closure(alert(severity="info", message=msg)), msg
