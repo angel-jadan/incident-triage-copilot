@@ -62,7 +62,7 @@ def test_empty_file_zero_incidents_exit_0(tmp_path, capsys):
     f = tmp_path / "empty.jsonl"
     f.write_text("", encoding="utf-8")
     assert main(["list", str(f)]) == 0
-    assert "0 incidentes" in capsys.readouterr().out
+    assert "0 incidents" in capsys.readouterr().out
 
 
 def test_show_unknown_id_clear_error_exit_2(capsys):
@@ -72,9 +72,9 @@ def test_show_unknown_id_clear_error_exit_2(capsys):
 
 def test_ingest_reports_counts(capsys):
     assert main(["ingest", "alerts.jsonl"]) == 0
-    assert "350 alertas leídas, 0 degradadas" in capsys.readouterr().out
+    assert "350 alerts read, 0 degraded" in capsys.readouterr().out
     assert main(["ingest", "alerts_malformed.jsonl"]) == 0
-    assert "13 alertas leídas, 13 degradadas" in capsys.readouterr().out
+    assert "13 alerts read, 13 degraded" in capsys.readouterr().out
 
 
 def test_show_rds_includes_alerts_reason_summary(tmp_path, capsys):
@@ -86,11 +86,11 @@ def test_show_rds_includes_alerts_reason_summary(tmp_path, capsys):
 
 def test_module_entrypoint_runs():
     r = subprocess.run([sys.executable, "-m", "triage", "ingest", "alerts.jsonl"], capture_output=True, text=True)
-    assert r.returncode == 0 and "350 alertas leídas" in r.stdout
+    assert r.returncode == 0 and "350 alerts read" in r.stdout
 
 
 def test_show_does_not_crash_on_unencodable_message(tmp_path):
-    f = write(tmp_path, [row(0, "web", "h1", "c", "high", "caída 🔥 total")])
+    f = write(tmp_path, [row(0, "web", "h1", "c", "high", "outage 🔥 total")])
     r = subprocess.run([sys.executable, "-m", "triage", "show", f, "INC-001"], capture_output=True,
                        env={**__import__("os").environ, "PYTHONIOENCODING": "ascii"})
     assert r.returncode == 0, r.stderr.decode()

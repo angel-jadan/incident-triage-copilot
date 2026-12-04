@@ -10,50 +10,50 @@ def _load(path):
     try:
         alerts = load_alerts(path)
     except OSError as e:
-        print(f"error: no se pudo leer {path}: {e.strerror}", file=sys.stderr)
+        print(f"error: could not read {path}: {e.strerror}", file=sys.stderr)
         return None, None
     return alerts, build_incidents(alerts)
 
 
 def _row(i):
-    return f"{i.id}  {i.severity}  {i.status:<8}  {','.join(i.services)}  ({i.alert_count} alertas){' FLAPPING' if i.flapping else ''}"
+    return f"{i.id}  {i.severity}  {i.status:<8}  {','.join(i.services)}  ({i.alert_count} alerts){' FLAPPING' if i.flapping else ''}"
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="triage", description="Triage de alertas en incidentes")
+    p = argparse.ArgumentParser(prog="triage", description="Alert triage into incidents")
     sub = p.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("ingest", help="procesa un .jsonl y reporta conteos").add_argument("file")
-    ls = sub.add_parser("list", help="lista incidentes")
+    sub.add_parser("ingest", help="process a .jsonl file and report counts").add_argument("file")
+    ls = sub.add_parser("list", help="list incidents")
     ls.add_argument("file")
     ls.add_argument("--severity", type=str.upper, choices=["SEV1", "SEV2", "SEV3", "SEV4"])
     ls.add_argument("--service")
     ls.add_argument("--status", choices=["open", "resolved", "stale"])
-    sh = sub.add_parser("show", help="muestra un incidente con sus alertas")
+    sh = sub.add_parser("show", help="show one incident with its alerts")
     sh.add_argument("file")
     sh.add_argument("id")
     args = p.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
-            stream.reconfigure(errors="replace")  # un message raro no debe tumbar la salida
+            stream.reconfigure(errors="replace")  # an odd message must not crash the output
 
     alerts, incidents = _load(args.file)
     if alerts is None:
         return 2
     if args.cmd == "ingest":
         dup = sum(i.duplicates for i in incidents)
-        print(f"{len(alerts)} alertas leídas, {sum(a.degraded for a in alerts)} degradadas, "
-              f"{len(incidents)} incidentes ({dup} duplicados colapsados)")
+        print(f"{len(alerts)} alerts read, {sum(a.degraded for a in alerts)} degraded, "
+              f"{len(incidents)} incidents ({dup} duplicates collapsed)")
     elif args.cmd == "list":
         shown = [i for i in incidents if (not args.severity or i.severity == args.severity)
                  and (not args.service or args.service.lower() in i.services)
                  and (not args.status or i.status == args.status)]
         for i in sorted(shown, key=lambda i: (i.severity, i.first_seen)):
             print(_row(i))
-        print(f"{len(shown)} incidentes")
+        print(f"{len(shown)} incidents")
     else:
         inc = next((i for i in incidents if i.id == args.id.upper()), None)
         if inc is None:
-            print(f"error: no existe el incidente {args.id}", file=sys.stderr)
+            print(f"error: incident {args.id} does not exist", file=sys.stderr)
             return 2
         print(summarize(inc))
         for a in sorted(inc.alerts, key=lambda a: (a.timestamp, a.seq)):
