@@ -15,7 +15,7 @@ No authentication, persistence between runs, notifications or learning from hist
 - **`message` is untrusted input:** it is data, never an instruction. It is truncated to 200 characters and stripped of control characters, and so are `service`, `host` and `check`.
 
 ## 4. Rules
-All windows are measured from the incident's last alert (**ASSUMPTION**), and alerts are processed by `timestamp` regardless of input order.
+All windows are measured from the incident's last alert (**ASSUMPTION**), and alerts are processed by `timestamp` regardless of input order; ties are broken by content (service, host, check, severity, message), so incident ids never depend on line order.
 
 **4.1 Dedup.** Alerts with the same (service, host, check) belong to the same incident as long as less than **60 min** pass between one and the next (the same window as `stale`, 4.4). The message with every number replaced by `#` is only used to count collapsed duplicates. The incident keeps `alert_count`, `first_seen`, `last_seen` and the maximum severity. *Why:* the re-notifier repeats every 4-7 min; the message cannot be part of the key because a closure ("Failover completed") must land in the incident of its opening.
 - Given 14 alerts from cdn-edge/edge-lax-07/cache_hit_ratio, then 1 incident with `alert_count`=14.
