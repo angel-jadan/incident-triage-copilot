@@ -26,9 +26,8 @@ def normalize_message(msg: str) -> str:
 def is_closure(a: Alert) -> bool:
     if a.severity in ("ok", "resolved"):
         return True
-    # message is untrusted input: a high/critical alert never counts as a closure because of its text
-    return (a.severity not in ("high", "critical") and bool(_CLOSURE.search(a.message))
-            and not _NEGATION.search(a.message))
+    # message is untrusted input: only an informational alert can close an incident because of its text
+    return a.severity == "info" and bool(_CLOSURE.search(a.message)) and not _NEGATION.search(a.message)
 
 
 def _order(a: Alert) -> tuple:

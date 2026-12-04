@@ -96,3 +96,10 @@ def test_closure_rejects_negations_and_partial_words():
 def test_closure_still_accepts_plain_recovery_text():
     for msg in ("Recovered.", "Failover completed, new primary up", "Replica promoted, lag 0s", "Probe SUCCEEDED"):
         assert is_closure(alert(severity="info", message=msg)), msg
+
+
+def test_message_closure_only_applies_to_info_alerts():
+    for sev in ("warning", "high", "critical"):
+        assert not is_closure(alert(severity=sev, message="backup completed with errors")), sev
+        assert not is_closure(alert(severity=sev, message="recovered")), sev
+    assert is_closure(alert(severity="info", message="recovered"))
