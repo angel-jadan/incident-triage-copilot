@@ -194,3 +194,10 @@ def test_every_degraded_alert_has_a_reason_and_no_other_has_one():
     for path in ("alerts.jsonl", "alerts_malformed.jsonl"):
         for a in load_alerts(path, NOW):
             assert bool(a.reasons) == a.degraded, (path, a.seq)
+
+
+def test_read_alerts_parses_an_open_file_like_load_alerts():
+    import io
+    from triage.ingest import read_alerts
+    alerts = read_alerts(io.StringIO(line() + "\n\nnot json\n\n\n"), NOW)
+    assert [a.reasons for a in alerts] == [(), ("blank_line",), ("invalid_json",)]

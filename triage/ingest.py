@@ -63,10 +63,14 @@ def parse_line(line: str, seq: int, ingest_time: datetime) -> Alert:
                  text["message"], bool(reasons), raw, seq, synthetic, tuple(reasons))
 
 
-def load_alerts(path: str, ingest_time: datetime | None = None) -> list[Alert]:
-    ingest_time = ingest_time or datetime.now(timezone.utc)
-    with open(path, encoding="utf-8", errors="replace") as f:  # invalid bytes must not abort the run
-        lines = f.readlines()
+def read_alerts(f, ingest_time: datetime) -> list[Alert]:
+    """Parse an open text file, so a caller can take the content and the file's metadata from one handle."""
+    lines = f.readlines()
     while lines and not lines[-1].strip():
         lines.pop()  # trailing blank lines are file padding; blank lines inside the file are kept (SPEC 4.6)
     return [parse_line(l, i, ingest_time) for i, l in enumerate(lines)]
+
+
+def load_alerts(path: str, ingest_time: datetime | None = None) -> list[Alert]:
+    with open(path, encoding="utf-8", errors="replace") as f:  # invalid bytes must not abort the run
+        return read_alerts(f, ingest_time or datetime.now(timezone.utc))
