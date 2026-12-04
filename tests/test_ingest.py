@@ -119,3 +119,13 @@ def test_two_blank_lines_give_two_incidents(tmp_path):
 def test_deeply_nested_json_is_degraded_not_a_crash():
     a = parse_line("[" * 100000 + "]" * 100000, 0, NOW)
     assert a.degraded and a.service == "unknown"
+
+
+def test_control_chars_stripped_from_service_host_and_check():
+    a = parse_line(line(service="web\x1b[31m", host="h\x001", check="c\x07"), 0, NOW)
+    assert (a.service, a.host, a.check) == ("web[31m", "h1", "c") and not a.degraded
+
+
+def test_field_made_only_of_control_chars_becomes_unknown_and_degraded():
+    a = parse_line(line(host="\x00\x07"), 0, NOW)
+    assert a.host == "unknown" and a.degraded

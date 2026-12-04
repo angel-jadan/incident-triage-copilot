@@ -37,8 +37,9 @@ def parse_line(line: str, seq: int, ingest_time: datetime) -> Alert:
     text = {}
     for f in FIELDS[1:]:
         v = data.get(f)
-        if isinstance(v, str) and v.strip():
-            text[f] = v.strip()
+        v = _clean(v).strip() if isinstance(v, str) else ""  # control chars never reach list/show/summary
+        if v:
+            text[f] = v
         else:
             text[f], degraded = "unknown", True
     ts = _parse_time(data.get("timestamp"))
