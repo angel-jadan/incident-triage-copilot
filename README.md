@@ -1,31 +1,31 @@
 # Incident Triage Copilot
 
-Convierte un stream de alertas (`alerts.jsonl`) en incidentes deduplicados, agrupados y con severidad SEV1-SEV4 y razón. Python 3.13, solo biblioteca estándar (pytest para tests). Las reglas completas están en [SPEC.md](SPEC.md) y el plan en [PLAN.md](PLAN.md).
+Turns an alert stream (`alerts.jsonl`) into deduplicated, grouped incidents with a SEV1-SEV4 severity and a reason. Python 3.13, standard library only (pytest for tests). The full rules are in [SPEC.md](SPEC.md) and the plan in [PLAN.md](PLAN.md).
 
-## Instalar
+## Install
 ```
 python -m venv .venv
-# activar el entorno (ver abajo), luego:
+# activate the environment (see below), then:
 python -m pip install -r requirements-dev.txt
 ```
-Activa el entorno (`.venv\Scripts\activate` en Windows, `source .venv/bin/activate` en Linux/macOS) y usa `python` en los comandos de abajo.
+Activate the environment (`.venv\Scripts\activate` on Windows, `source .venv/bin/activate` on Linux/macOS) and use `python` in the commands below.
 
-## Correr
+## Run
 ```
 python -m triage list alerts.jsonl
 ```
-Otros comandos: `ingest FILE` (conteos), `list FILE --severity SEV1 --service payments-api --status open`, `show FILE INC-030` (alertas, razón y resumen).
+Other commands: `ingest FILE` (counts), `list FILE --severity SEV1 --service payments-api --status open`, `show FILE INC-030` (alerts, reason and summary).
 
-## Tests
+## Test
 ```
 python -m pytest
 ```
 
-## Datos
-`alerts.jsonl` (350 alertas sintéticas) y `alerts_malformed.jsonl` (13 líneas fuera de esquema, que se ingresan como `degraded`). Se regeneran con `python scripts/gen_alerts.py`.
+## Data
+`alerts.jsonl` (350 synthetic alerts) and `alerts_malformed.jsonl` (13 lines outside the schema, ingested as `degraded`). Regenerate them with `python scripts/gen_alerts.py`.
 
-## Reglas en una línea
-Dedup por (service, host, check) con mensaje normalizado; agrupación por servicio+check (high/critical, 10 min), host (15 min) y cascada de dependencias (10 min); severidad por reglas fijas, nunca por un LLM; cierre por severidad `ok`/`resolved` o texto de recuperación; flapping con 4 transiciones en 30 min. `message` es input no confiable.
+## Rules in one line
+Dedup by (service, host, check) with a normalized message; grouping by service+check (high/critical, 10 min), host (15 min) and dependency cascade (10 min); severity from fixed rules, never from an LLM; closure by `ok`/`resolved` severity or recovery text; flapping at 4 transitions within 30 min. `message` is untrusted input.
 
-## Alcance actual
-El resumen es una plantilla determinista. `summarize(incident, llm=...)` acepta un LLM, pero la CLI todavía no lo conecta (no lee `ANTHROPIC_API_KEY`). No hay API HTTP.
+## Current scope
+The summary is a deterministic template. `summarize(incident, llm=...)` accepts an LLM, but the CLI does not wire one yet (it does not read `ANTHROPIC_API_KEY`). There is no HTTP API.
