@@ -1,0 +1,36 @@
+# SPEC 5.4. First run: cp .env.example .env && docker compose up --build
+x-hardened: &hardened
+  build: .
+  image: incident-triage-copilot  # one image for the three services
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  api:
+    <<: *hardened
+    env_file: .env  # API_KEYS, MAX_UPLOAD_BYTES, MAX_ALERTS; the service refuses to start without valid keys
+    ports:
+      - "127.0.0.1:8000:8000"  # localhost only; TLS and rate limiting belong to the platform in front
+    tmpfs: [/tmp]
+    volumes: [data:/data]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  purge:
+    <<: *hardened
+    command: ["sh", "-c", "while true; do python -m triage.purge; sleep 3600; done"]
+    volumes: [data:/data]
+    restart: unless-stopped
+
+  cli:
+    <<: *hardened
+    profiles: [cli]  # not started by `docker compose up`; run: docker compose run --rm cli list /app/alerts.jsonl
+    entrypoint: ["python", "-m", "triage"]
+
+volumes:
+  data:
