@@ -22,7 +22,7 @@ def test_llm_rephrase_with_same_figures_is_used():
 
 def test_llm_inventing_a_number_falls_back_to_template():
     inc = incident()
-    assert summarize(inc, llm=lambda p: "SEV1: afectó 99 hosts") == template_summary(inc)
+    assert summarize(inc, llm=lambda p: "SEV1: affected 99 hosts") == template_summary(inc)
 
 
 def test_llm_summary_with_url_falls_back_to_template():
