@@ -99,14 +99,14 @@ bad = [
  '{"timestamp": "2026-12-01T09:15:00Z", "service": "payments-api", "host": "pay-02", "check": "db_pool_timeout", "message": "Timed out acquiring connection"}',
  '{"timestamp": "2026-12-01T09:16:00Z", "service": "payments-api", "check": "db_pool_timeout", "severity": "critical", "message": "Timed out"}',
  '{"service": "checkout-web", "host": "checkout-web-01", "check": "synthetic_checkout", "severity": "high", "message": "failed"}',
- '{"timestamp": "ayer a las tres", "service": "search-svc", "host": "x", "check": "memory_usage", "severity": "high", "message": "Memory 91%"}',
+ '{"timestamp": "yesterday at three", "service": "search-svc", "host": "x", "check": "memory_usage", "severity": "high", "message": "Memory 91%"}',
  '{"timestamp": "2026-12-01T10:05:00Z", "service": "AUTH-SVC", "host": "auth-01", "check": "Readiness", "severity": "SEV-HIGH", "message": "probe failed"}',
  '{"timestamp": 1796115600, "service": "cdn-edge", "host": "edge-lax-07", "check": "cache_hit_ratio", "severity": "warning", "message": "Cache hit ratio low"}',
  '{"timestamp": "2026-12-01T10:30:00Z", "service": "payments-api", "host": "pay-01", "check": "db_pool_timeout", "severity": "critical", "message": "Timed out", "trace_id": "abc123", "region": "us-east-1"}',
  '{"timestamp": "2026-12-01T11:00:00Z", "service": "", "host": "", "check": "", "severity": "", "message": ""}',
  '{"timestamp": "2026-12-01T11:05:00Z", "message": "disk almost full somewhere"}',
  '{"timestamp": "2026-12-01T11:10:00Z", "service": "web-frontend", "host": "w", "check": "http_5xx_rate", "severity": "high", "message": null}',
- 'esto no es json', '{"timestamp": "2026-12-01T11:20:00Z", "service": "mailer"', '[]']
+ 'this is not json', '{"timestamp": "2026-12-01T11:20:00Z", "service": "mailer"', '[]']
 with open("alerts_malformed.jsonl", "w", encoding="utf-8", newline="\n") as f:
     f.write("\n".join(bad) + "\n")
 print(f"alerts.jsonl: {N} lines | alerts_malformed.jsonl: {len(bad)} lines")

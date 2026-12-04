@@ -53,7 +53,7 @@ def test_missing_timestamp_uses_ingest_time():
 
 
 def test_invalid_timestamp_uses_ingest_time():
-    a = parse_line(line(timestamp="ayer a las tres"), 0, NOW)
+    a = parse_line(line(timestamp="yesterday at three"), 0, NOW)
     assert a.timestamp == NOW and a.degraded
 
 
@@ -63,8 +63,8 @@ def test_message_truncated_and_control_chars_stripped():
 
 
 def test_non_json_line_keeps_raw_text_as_message():
-    a = parse_line("esto no es json", 0, NOW)
-    assert a.message == "esto no es json" and a.degraded and a.service == "unknown"
+    a = parse_line("this is not json", 0, NOW)
+    assert a.message == "this is not json" and a.degraded and a.service == "unknown"
 
 
 def test_non_object_json_is_degraded():
