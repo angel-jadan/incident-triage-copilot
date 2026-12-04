@@ -19,4 +19,6 @@ def classify(incident: Incident) -> tuple[str, str]:
         return "SEV3", "high en 1 host"
     if incident.max_severity == "warning" and minutes > 30 and len(alerts) >= 3:
         return "SEV3", f"warning sostenida {minutes:.0f} min con {len(alerts)} alertas"
+    if incident.flapping:
+        return "SEV3", "flapping (4 o más transiciones alerta/cierre en 30 min)"
     return "SEV4", f"solo {incident.max_severity} ({len(alerts)} alertas, {minutes:.0f} min)"
