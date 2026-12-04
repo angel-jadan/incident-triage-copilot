@@ -56,7 +56,6 @@ def main(argv: list[str] | None = None) -> int:
             print(f"error: no existe el incidente {args.id}", file=sys.stderr)
             return 2
         print(summarize(inc))
-        print(f"Razón: {inc.severity_reason}")
         for a in sorted(inc.alerts, key=lambda a: (a.timestamp, a.seq)):
             print(f"  {a.timestamp:%Y-%m-%d %H:%M:%S} {a.severity:<8} {a.service} {a.host} {a.check}: {a.message}")
     return 0
