@@ -70,8 +70,6 @@ SEV3 incident INC-013 (stale): 14 alerts on 1 hosts in cdn-edge between 06:30 an
 | `2` | Usage or input error: unreadable file, unknown incident id, or an invalid option value such as `--severity SEV9`. The message goes to stderr. |
 
 ## HTTP API (Docker)
-> Status: the contract is fixed in [SPEC.md](SPEC.md) section 5 and is being implemented on branch `feat/api`; remove this note when it ships.
-
 The API receives an `alerts.jsonl`, validates it, and answers queries about the incidents it forms, with the same engine as the CLI.
 
 ### Run
@@ -80,8 +78,9 @@ cp .env.example .env
 docker compose up --build
 ```
 - `api`: `http://127.0.0.1:8000` (published only on localhost). `purge`: deletes sessions older than 24 h, every hour.
-- The CLI in Docker: `docker compose run --rm cli list /app/alerts.jsonl`.
-- `.env` is required: Compose stops with an error if it is missing. It holds `API_KEYS` (comma-separated, each at least 32 characters; the service refuses to start otherwise), `MAX_UPLOAD_BYTES` (default 5 MiB) and `MAX_ALERTS` (default 10000).
+- The CLI in Docker: `docker compose run --rm cli list /app/alerts.jsonl`. On Git Bash for Windows prefix it with `MSYS_NO_PATHCONV=1`, or `/app/alerts.jsonl` is rewritten to a Windows path.
+- `.env` is required: Compose stops with an error if it is missing. It holds `API_KEYS` (comma-separated, each at least 32 characters; the service refuses to start otherwise), `MAX_UPLOAD_BYTES` (default 5 MiB), `MAX_ALERTS` (default 10000) and `ENABLE_DOCS`.
+- **Interactive docs.** Set `ENABLE_DOCS=1` in `.env` and run `docker compose up -d` again to get Swagger UI at `http://127.0.0.1:8000/docs` (use "Authorize" to enter the key). They are off by default because they show the API schema without a key.
 - **Demo key.** `.env.example` ships a public key that only makes sense locally. Replace it in any other environment:
 ```
 demo-key-local-only-0123456789abcdef
@@ -148,4 +147,4 @@ python -m pytest
 Dedup by (service, host, check) with a normalized message; grouping by service+check (high/critical, 10 min), host (15 min) and dependency cascade (10 min); severity from fixed rules, never from an LLM; closure by `ok`/`resolved` severity or recovery text; flapping at 4 transitions within 30 min. `message` is untrusted input.
 
 ## Current scope
-The summary is a deterministic template. `summarize(incident, llm=...)` accepts an LLM, but the CLI does not wire one yet (it does not read `ANTHROPIC_API_KEY`). Neither the CLI nor the API wires an LLM. The HTTP API (Docker) is specified and in progress on `feat/api`.
+The summary is a deterministic template. `summarize(incident, llm=...)` accepts an LLM, but the CLI does not wire one yet (it does not read `ANTHROPIC_API_KEY`). Neither the CLI nor the API wires an LLM. The HTTP API keeps one alerts file per key for 24 h, with no upload history and no pagination (see SPEC 5.3).
