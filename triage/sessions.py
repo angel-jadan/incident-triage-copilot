@@ -27,8 +27,12 @@ def path(data_dir, digest_hex: str) -> Path:
 def write_temp(data_dir, digest_hex: str, body: bytes, t: float) -> Path:
     """Write an upload next to the sessions (same filesystem, so commit is atomic) with mtime t."""
     temp = Path(data_dir) / f"{digest_hex}.{secrets.token_hex(8)}.tmp"
-    temp.write_bytes(body)
-    os.utime(temp, (t, t))
+    try:
+        temp.write_bytes(body)
+        os.utime(temp, (t, t))
+    except BaseException:
+        temp.unlink(missing_ok=True)  # a failed write must not leave a file behind
+        raise
     return temp
 
 

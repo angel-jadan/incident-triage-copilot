@@ -66,15 +66,15 @@ def test_api_docs_are_not_exposed(client):
     assert client.get("/docs").status_code == 404 and client.get("/openapi.json").status_code == 404
 
 
-def test_sample_key_logs_a_warning_without_the_key(caplog):
+def test_sample_key_logs_a_warning_without_the_key(caplog, tmp_path):
     with caplog.at_level(logging.WARNING):
-        create_app(load_settings({"API_KEYS": SAMPLE_KEY}))
+        create_app(load_settings({"API_KEYS": SAMPLE_KEY, "DATA_DIR": str(tmp_path)}))
     assert "sample" in caplog.text.lower() and SAMPLE_KEY not in caplog.text
 
 
-def test_real_key_logs_no_warning(caplog):
+def test_real_key_logs_no_warning(caplog, tmp_path):
     with caplog.at_level(logging.WARNING):
-        create_app(load_settings({"API_KEYS": KEY}))
+        create_app(load_settings({"API_KEYS": KEY, "DATA_DIR": str(tmp_path)}))
     assert caplog.text == ""
 
 
@@ -332,3 +332,57 @@ def test_lone_surrogate_in_an_alert_does_not_break_queries(client):
     assert upload(client, body).status_code == 200
     assert client.get("/incidents", headers=AUTH).json()["incidents"][0]["services"] == ["svc"]
     assert client.get("/incidents/INC-001", headers=AUTH).json()["alerts"][0]["message"] == "ab"
+
+
+def only_session(tmp_path):
+    return [p.name for p in tmp_path.iterdir()] == [sessions.digest(KEY) + ".jsonl"]
+
+
+def test_file_over_the_alert_limit_is_rejected_before_it_is_parsed_or_written(tmp_path, monkeypatch):
+    client = make_client(tmp_path, MAX_ALERTS="3")
+    upload(client, GOOD)
+
+    def never(*a):
+        raise AssertionError("an over-limit file must not be parsed or stored")
+    monkeypatch.setattr(sessions, "read", never)
+    monkeypatch.setattr(sessions, "write_temp", never)
+    assert is_error(upload(client, b"x\n" * 4), 413, "payload_too_large")
+    assert stored(tmp_path) == GOOD and only_session(tmp_path)
+
+
+@pytest.mark.parametrize("newline", [b"\n", b"\r\n", b"\r"])
+def test_alert_limit_counts_lines_like_the_parser(tmp_path, newline):
+    client = make_client(tmp_path, MAX_ALERTS="3")
+    line = GOOD.rstrip()
+    assert upload(client, (line + newline) * 3 + newline * 5 + b" \t").json()["alerts_read"] == 3
+    assert upload(client, (line + newline) * 2 + newline + line).status_code == 413
+
+
+def test_byte_limit_rejection_keeps_the_previous_session(tmp_path):
+    client = make_client(tmp_path, MAX_UPLOAD_BYTES=str(len(GOOD)))
+    upload(client, GOOD)
+    assert upload(client, iter([GOOD, GOOD])).status_code == 413
+    assert stored(tmp_path) == GOOD and only_session(tmp_path)
+
+
+def test_failed_write_leaves_no_temp_file(client, tmp_path, monkeypatch):
+    import os
+    upload(client, GOOD)
+
+    def boom(*a):
+        raise OSError("disk trouble")
+    monkeypatch.setattr(os, "utime", boom)
+    assert is_error(upload(client, GOOD * 2), 500, "internal_error")
+    assert stored(tmp_path) == GOOD and only_session(tmp_path)
+
+
+def test_app_refuses_to_start_without_keys_in_the_environment(monkeypatch):
+    monkeypatch.delenv("API_KEYS", raising=False)
+    with pytest.raises(ValueError):
+        create_app()
+
+
+def test_app_refuses_to_start_without_a_writable_data_dir(tmp_path):
+    with pytest.raises(ValueError) as e:
+        make_client(tmp_path / "missing")
+    assert "DATA_DIR" in str(e.value)

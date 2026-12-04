@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from fastapi import Depends, FastAPI, Header, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 
 from . import sessions
@@ -77,6 +78,8 @@ _HTTP_CODES = {404: ("not_found", "no such route"), 405: ("method_not_allowed", 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or load_settings(os.environ)
+    if not os.path.isdir(settings.data_dir) or not os.access(settings.data_dir, os.W_OK):
+        raise ValueError("DATA_DIR must be an existing writable directory")
     if settings.sample_key_active:
         log.warning("the public sample API key is active: use it only for the local demo")
     app = FastAPI(title="Incident Triage Copilot", docs_url=None, redoc_url=None, openapi_url=None)
@@ -135,14 +138,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         not_jsonl = ApiError(422, "not_jsonl", "the body is not a JSON Lines file")
         if 0 in body:  # a NUL byte means binary content
             raise not_jsonl
+        body = bytes(body)
+        # Counted on the raw bytes, before anything is parsed or written: millions of tiny lines must
+        # cost one scan, not one Alert each.
+        if _count_lines(body) > settings.max_alerts:
+            raise ApiError(413, "payload_too_large", "the file has more alerts than MAX_ALERTS")
+        return await run_in_threadpool(store, digest, body, not_jsonl)  # parsing must not block the event loop
 
-        temp = sessions.write_temp(settings.data_dir, digest, bytes(body), time.time())
+    def store(digest: str, body: bytes, not_jsonl: ApiError) -> dict:
+        temp = sessions.write_temp(settings.data_dir, digest, body, time.time())
         try:
             alerts = sessions.read(temp)  # parsed exactly as every later query will parse it
             if all(a.reasons[:1] in _NOT_OBJECT for a in alerts):
                 raise not_jsonl
-            if len(alerts) > settings.max_alerts:
-                raise ApiError(413, "payload_too_large", "the file has more alerts than MAX_ALERTS")
             incidents = build_incidents(alerts)
             sessions.commit(temp, settings.data_dir, digest)
         finally:
@@ -201,6 +209,11 @@ def _brief(i: Incident) -> dict:
     return {"id": i.id, "severity": i.severity, "status": i.status, "services": i.services, "hosts": i.hosts,
             "first_seen": i.first_seen.isoformat(), "last_seen": i.last_seen.isoformat(),
             "alert_count": i.alert_count, "flapping": i.flapping}
+
+
+def _count_lines(body: bytes) -> int:
+    """Lines the parser will see: any newline style, trailing blank lines dropped (never fewer than it reads)."""
+    return body.replace(b"\r\n", b"\n").replace(b"\r", b"\n").rstrip().count(b"\n") + 1
 
 
 def _report(alerts, incidents) -> dict:
