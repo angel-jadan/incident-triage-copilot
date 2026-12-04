@@ -2,7 +2,7 @@ from .models import Incident
 
 
 def classify(incident: Incident) -> tuple[str, str]:
-    """SEV1-4 por reglas fijas (SPEC 4.3); la primera que cumple gana. Devuelve (severidad, razón en inglés)."""
+    """SEV1-4 from fixed rules (SPEC 4.3); the first match wins. Returns (severity, reason)."""
     alerts = incident.alerts
     n_hosts, n_services = len(incident.hosts), len(incident.services)
     critical = [a for a in alerts if a.severity == "critical"]
