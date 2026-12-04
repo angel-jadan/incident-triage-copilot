@@ -55,7 +55,7 @@ def parse_line(line: str, seq: int, ingest_time: datetime) -> Alert:
 
 def load_alerts(path: str, ingest_time: datetime | None = None) -> list[Alert]:
     ingest_time = ingest_time or datetime.now(timezone.utc)
-    with open(path, encoding="utf-8") as f:
+    with open(path, encoding="utf-8", errors="replace") as f:  # invalid bytes must not abort the run
         lines = f.readlines()
     while lines and not lines[-1].strip():
         lines.pop()  # trailing blank lines are file padding; blank lines inside the file are kept (SPEC 4.6)

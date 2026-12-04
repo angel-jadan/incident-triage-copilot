@@ -94,3 +94,10 @@ def test_show_does_not_crash_on_unencodable_message(tmp_path):
     r = subprocess.run([sys.executable, "-m", "triage", "show", f, "INC-001"], capture_output=True,
                        env={**__import__("os").environ, "PYTHONIOENCODING": "ascii"})
     assert r.returncode == 0, r.stderr.decode()
+
+
+def test_invalid_utf8_line_is_ingested_as_degraded(tmp_path, capsys):
+    f = tmp_path / "bad.jsonl"
+    f.write_bytes(json.dumps(row(0, "web", "h1", "c", "high", "ok")).encode() + b"\n\xff\xfe broken\n")
+    assert main(["ingest", str(f)]) == 0
+    assert "2 alerts read, 1 degraded" in capsys.readouterr().out
