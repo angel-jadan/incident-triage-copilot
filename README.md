@@ -4,19 +4,21 @@ Convierte un stream de alertas (`alerts.jsonl`) en incidentes deduplicados, agru
 
 ## Instalar
 ```
-python -m venv .venv && .venv/Scripts/python -m pip install -r requirements-dev.txt
+python -m venv .venv
+# activar el entorno (ver abajo), luego:
+python -m pip install -r requirements-dev.txt
 ```
-(En Linux/macOS: `.venv/bin/python`.)
+Activa el entorno (`.venv\Scriptsctivate` en Windows, `source .venv/bin/activate` en Linux/macOS) y usa `python` en los comandos de abajo.
 
 ## Correr
 ```
-.venv/Scripts/python -m triage list alerts.jsonl
+python -m triage list alerts.jsonl
 ```
 Otros comandos: `ingest FILE` (conteos), `list FILE --severity SEV1 --service payments-api --status open`, `show FILE INC-030` (alertas, razón y resumen).
 
 ## Tests
 ```
-.venv/Scripts/python -m pytest
+python -m pytest
 ```
 
 ## Datos
@@ -24,3 +26,6 @@ Otros comandos: `ingest FILE` (conteos), `list FILE --severity SEV1 --service pa
 
 ## Reglas en una línea
 Dedup por (service, host, check) con mensaje normalizado; agrupación por servicio+check (high/critical, 10 min), host (15 min) y cascada de dependencias (10 min); severidad por reglas fijas, nunca por un LLM; cierre por severidad `ok`/`resolved` o texto de recuperación; flapping con 4 transiciones en 30 min. `message` es input no confiable.
+
+## Alcance actual
+El resumen es una plantilla determinista. `summarize(incident, llm=...)` acepta un LLM, pero la CLI todavía no lo conecta (no lee `ANTHROPIC_API_KEY`). No hay API HTTP.
