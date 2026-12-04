@@ -2,7 +2,7 @@
 
 Draft written by Claude from the session; the owner (Angel) must review it and adjust it in their own words.
 
-**Start:** _pending_  |  **Finish:** _pending_
+**Start:** 2026-12-03 20:20  |  **Finish:** 2026-12-04 00:10 (local time, 3 h 50 min)
 
 ## 1. The spec's numeric criterion was unreachable
 SPEC.md promised "fewer than 60 incidents" for 350 alerts. That number was Claude's estimate, not a measurement. With the spec's own rules the result is 87 incidents: 66 are loose `node` notices that rule 4.2(a) deliberately does not group. Decision: the rules win over the estimate, so the criterion became "fewer than 20 SEV1-SEV3 incidents" (measured: 15) and was recorded in the ledger and in the commit. Cost: the spec was edited before Angel reviewed it.
@@ -24,3 +24,22 @@ Claude wrote the API test-first and reported 190 green tests. A second session r
 
 ## 7. Claude reported Docker work it could not run
 The Dockerfile and the compose file were committed after only `docker compose config` passed: the Docker daemon was not running, so no image was built. Claude said so each time instead of claiming it worked. The stack was first built and exercised by the reviewer session, at Angel's request; that is the only verification of the containers.
+
+## 8. The first API spec had 15 problems before any code existed
+Claude wrote the API section of the spec after a question-by-question interview and committed it as ready. A second session reviewing it found 15 issues. The worst: incidents are rebuilt on every query, and an alert without a timestamp took "now" as its time, so the same incident would show different dates on each request. Others were a file of garbage lines producing over 100000 incidents, a purge that could delete a file uploaded a moment earlier, and unspecified handling of an empty key list. A second review round found nine more. All were settled in the spec before implementation, which is why the spec has three commits before the first line of API code.
+
+## 9. One commit broke the test-first rule
+The project rule is a failing test before the code. For the API settings (`3e303fe`) Claude wrote the code and its tests in the same step and only ran them once both existed, so nobody saw those tests fail. Claude reported it instead of hiding it; the tests were not rewritten. Every other API commit had its tests fail first.
+
+## 10. A helper script corrupted the code it was writing
+Claude edited `ingest.py` through a shell script, and the shell turned the two characters `\n` inside a string into a real line break. The file no longer parsed and the whole suite failed to load (6 collection errors). It was the second time in the project: an earlier script had turned a regex `\b` into a backspace character. The fix was to make such edits with the file-editing tool and to scan for control characters before each commit.
+
+## Pull requests
+All work reached `main` through pull requests opened by Claude and merged by Angel; the agent never merges.
+
+| PR | Title | Branch |
+|---|---|---|
+| [#1](https://github.com/angel-jadan/incident-triage-copilot/pull/1) | feat: add incident triage CLI | `feat/engine` |
+| [#2](https://github.com/angel-jadan/incident-triage-copilot/pull/2) | fix: use singular forms for counts of one in output | `feat/engine` |
+| [#3](https://github.com/angel-jadan/incident-triage-copilot/pull/3) | feat(api): add HTTP API, 24 h sessions and Docker Compose | `feat/api` |
+| [#4](https://github.com/angel-jadan/incident-triage-copilot/pull/4) | docs(ai-log): add API-phase moments, times and the PR list | `feat/api` |
