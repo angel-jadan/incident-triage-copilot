@@ -18,3 +18,9 @@ The first version mixed malformed lines into the main file and used toy names. A
 
 ## 5. The plan had no runtime gates
 A review with the agentic SDLC skill found an empty `.claude/settings.json`, a personal token with broad scopes and the "do not merge" rule only as text. A global deny was added and it was verified that `git push --force --dry-run origin main` is blocked before it runs. Still pending: a fine-grained token limited to this repo.
+
+## 6. The API passed its own tests and still had two serious bugs
+Claude wrote the API test-first and reported 190 green tests. A second session reviewing the branch measured two failures the tests never looked for: a 5 MiB upload of two-byte lines took 11 s to be rejected and blocked the whole service, because the alert limit was checked after parsing; and one alert with an escaped lone surrogate made every query of that session answer 500. Both were fixed with a failing test first, but the fix changed the upload check order that the spec had already fixed, so the spec was edited again after approval.
+
+## 7. Claude reported Docker work it could not run
+The Dockerfile and the compose file were committed after only `docker compose config` passed: the Docker daemon was not running, so no image was built. Claude said so each time instead of claiming it worked. The stack was first built and exercised by the reviewer session, at Angel's request; that is the only verification of the containers.

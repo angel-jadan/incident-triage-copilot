@@ -1,6 +1,6 @@
 # Incident Triage Copilot
 
-Turns an alert stream (`alerts.jsonl`) into deduplicated, grouped incidents with a SEV1-SEV4 severity and a reason. Python 3.13, standard library only (pytest for tests). The full rules are in [SPEC.md](SPEC.md) and the plan in [PLAN.md](PLAN.md).
+Turns an alert stream (`alerts.jsonl`) into deduplicated, grouped incidents with a SEV1-SEV4 severity and a reason. Python 3.13: the engine and the CLI use only the standard library; the HTTP API adds FastAPI and uvicorn (pytest and httpx for tests). The full rules and the API contract are in [SPEC.md](SPEC.md) and the plan in [PLAN.md](PLAN.md).
 
 ## Install
 ```
@@ -69,6 +69,53 @@ SEV3 incident INC-013 (stale): 14 alerts on 1 host in cdn-edge between 06:30 and
 | `0` | Success (including an empty file: `0 incidents`). |
 | `2` | Usage or input error: unreadable file, unknown incident id, or an invalid option value such as `--severity SEV9`. The message goes to stderr. |
 
+## HTTP API (Docker)
+The API receives an `alerts.jsonl`, validates it, and answers queries about the incidents it forms, with the same engine as the CLI.
+
+### Run
+```
+cp .env.example .env
+docker compose up --build
+```
+- `api`: `http://127.0.0.1:8000` (published only on localhost). `purge`: deletes sessions older than 24 h, every hour.
+- The CLI in Docker: `docker compose run --rm cli list /app/alerts.jsonl`. On Git Bash for Windows prefix it with `MSYS_NO_PATHCONV=1`, or `/app/alerts.jsonl` is rewritten to a Windows path.
+- `.env` is required: Compose stops with an error if it is missing. It holds `API_KEYS` (comma-separated, each at least 32 characters; the service refuses to start otherwise), `MAX_UPLOAD_BYTES` (default 5 MiB), `MAX_ALERTS` (default 10000) and `ENABLE_DOCS`.
+- **Interactive docs.** Set `ENABLE_DOCS=1` in `.env` and run `docker compose up -d` again to get Swagger UI at `http://127.0.0.1:8000/docs` (use "Authorize" to enter the key). They are off by default because they show the API schema without a key.
+- **Demo key.** `.env.example` ships a public key that only makes sense locally. Replace it in any other environment:
+```
+demo-key-local-only-0123456789abcdef
+```
+
+### Use
+Every call except `GET /health` sends the key in `X-API-Key`. Upload a file (the raw body, not a form):
+```
+$ curl -s -X POST http://127.0.0.1:8000/alerts \
+    -H "X-API-Key: demo-key-local-only-0123456789abcdef" \
+    -H "Content-Type: application/x-ndjson" \
+    --data-binary @alerts.jsonl
+{"alerts_read":350,"degraded":0,"incidents":87,"duplicates_collapsed":241,"problems_total":0,"problems":[]}
+```
+
+| Endpoint | Returns |
+|---|---|
+| `POST /alerts` | The report above. Lines outside the schema are accepted as `degraded`; `problems` lists up to 50 of them as `{"line", "reason"}`. |
+| `GET /incidents?severity=&service=&status=` | `{"count", "incidents": [...]}`, filtered like CLI `list` (`severity` case-insensitive, `status` is `open`, `resolved` or `stale`). |
+| `GET /incidents/counts` | `{"total", "by_severity", "by_status"}`; every severity and status is always present, even with 0. |
+| `GET /incidents/{id}` | The incident with `severity_reason`, `summary` and its `alerts`, like CLI `show`. |
+| `GET /health` | Liveness; no key needed. |
+
+```
+curl -s -H "X-API-Key: demo-key-local-only-0123456789abcdef" "http://127.0.0.1:8000/incidents?severity=sev1"
+```
+
+### Rules
+- **One file per key.** A new upload replaces the previous one, and the session lasts 24 h from the last upload; after that every query answers `404 no_session`. No history and no pagination (deliberate; see SPEC 5.3).
+- **Rejected uploads** leave the previous file untouched: `401` (bad key), `415` (media type), `413` (over `MAX_UPLOAD_BYTES` or `MAX_ALERTS`), `400` (empty body) and `422 not_jsonl` (a NUL byte, or no line is a JSON object, as in a CSV).
+- **Errors** always look like `{"error": "<code>", "detail": "<text>"}`; the codes are listed in SPEC 5.2.
+- Incident ids (`INC-nnn`) belong to one upload: after a new upload the same id can name another incident.
+- TLS and rate limiting are left to the platform in front of the service.
+- The API is supported on Linux, which is what the Docker image runs. The CLI and the tests run on any platform.
+
 ## Input format
 One JSON object per line:
 ```json
@@ -100,4 +147,4 @@ python -m pytest
 Dedup by (service, host, check) with a normalized message; grouping by service+check (high/critical, 10 min), host (15 min) and dependency cascade (10 min); severity from fixed rules, never from an LLM; closure by `ok`/`resolved` severity or recovery text; flapping at 4 transitions within 30 min. `message` is untrusted input.
 
 ## Current scope
-The summary is a deterministic template. `summarize(incident, llm=...)` accepts an LLM, but the CLI does not wire one yet (it does not read `ANTHROPIC_API_KEY`). There is no HTTP API.
+The summary is a deterministic template. `summarize(incident, llm=...)` accepts an LLM, but the CLI does not wire one yet (it does not read `ANTHROPIC_API_KEY`). Neither the CLI nor the API wires an LLM. The HTTP API keeps one alerts file per key for 24 h, with no upload history and no pagination (see SPEC 5.3).

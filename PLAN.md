@@ -105,3 +105,41 @@ Branch: `feat/engine` from `main`. One commit per task, Conventional Commits mes
 
 ## Final verification
 `python -m pytest -v` green. `python -m triage list alerts.jsonl` shows fewer than 60 incidents and an RDS SEV1. `python -m triage ingest alerts_malformed.jsonl` reports 13 degraded.
+
+---
+
+## Phase 2: HTTP API and Docker (SPEC 5.2-5.4)
+
+**Goal:** Expose the same engine over HTTP: upload an alerts file, validate it and query the incidents it forms, packaged with Docker Compose.
+
+**Architecture:** `api` (FastAPI) and `purge` sit on top of the unchanged pipeline. A session is one file per API key in `DATA_DIR`; incidents are never stored and every query rebuilds them. The design was settled in a question-by-question interview and written into the SPEC before any code.
+
+**Tech Stack:** FastAPI + uvicorn (`requirements.txt`), pytest + httpx for tests (`requirements-dev.txt`), `python:3.13-slim` image.
+
+**Branch:** `feat/api` from `main`. One commit per change, tests first.
+
+### Global Constraints (Phase 2)
+- Keys come from `API_KEYS`, at least **32** characters; the service refuses to start otherwise or without a writable `DATA_DIR`.
+- `MAX_UPLOAD_BYTES` **5 MiB**, `MAX_ALERTS` **10000**, `problems` capped at **50**, session lifetime **24 h**, orphan temporary files **1 h**.
+- Upload check order: 401, 415, 413 (bytes), 400, 422 (NUL), 413 (alerts), 422 (no JSON object).
+- One error format `{"error", "detail"}`; no error or log echoes a key, a digest or client input.
+- Deliberate debt: one file per key, no upload history, no pagination, no rate limit, TLS left to the platform, API supported on Linux only.
+
+### Tasks (all done)
+- [x] **T9 Spec first.** SPEC 2, 5.1-5.4 and criteria 7-21, reviewed twice before code (`b294cbc`, `3b8bbde`, `dc84115`); CLAUDE.md and README (`0450650`..`6803061`).
+- [x] **T10 Reasons in ingest.** `Alert.reasons` with the fixed codes of SPEC 5.2; `read_alerts(f, ingest_time)` for an open file (`b3fac2a`, `07a72a1`).
+- [x] **T11 Sessions.** `triage/sessions.py`: `digest`, `write_temp`, `commit`, `read`, `load`; upload time is the ingestion time (`2bccd1d`).
+- [x] **T12 API.** `triage/api.py`: `load_settings`, `create_app`; `GET /health`, `POST /alerts`, `GET /incidents`, `/incidents/counts`, `/incidents/{id}` (`3e303fe`, `d479f2c`, `6dd4f0b`, `d896595`).
+- [x] **T13 Purge.** `python -m triage.purge` (`1e1261b`).
+- [x] **T14 Docker.** `Dockerfile`, `docker-compose.yml` (services `api`, `purge`, `cli` profile), `.env.example` (`de7427e`, `6f831c9`, `8eb5237`).
+- [x] **T15 Review fixes.** Line-count DoS, lone surrogates, temp-file leak, purge by name, trailing slash, filter order, log content (`0d91238`, `aae6fdb`, `109c1f3`, `f6d9efb`, `09c7571`).
+- [x] **T16 Docs on demand.** `ENABLE_DOCS=1` serves `/docs` and `/openapi.json` (`7ec9028`, `0419350`, `7c2ca86`, `0c10f4e`).
+
+### Verification (Phase 2)
+- `python -m pytest`: 215 passed.
+- Compose stack built and exercised by the reviewer session, not by the implementing agent: `api` healthy, `purge` running, non-root user, read-only root, upload of `alerts.jsonl` reporting 350/0/87/241, `docker compose run --rm cli list /app/alerts.jsonl`.
+- Not covered by automated tests: SPEC 5.4 (needs Docker).
+
+### Open items
+- Human: merge the PR (the agent never merges), and rebase after PR #2 if the README conflicts.
+- No startup log line when the docs are enabled; the stat-then-unlink gap in purge is not locked; a pre-existing root-owned volume is not repaired.

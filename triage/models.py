@@ -14,6 +14,7 @@ class Alert:
     raw: str
     seq: int  # input position, breaks ties between equal timestamps
     ts_synthetic: bool = False  # timestamp is the ingestion time, not a real one
+    reasons: tuple = ()  # why it is degraded (SPEC 5.2 codes); internal, never exposed
 
 
 SEVERITY_RANK = {"ok": 0, "resolved": 0, "info": 0, "warning": 1, "high": 2, "critical": 3}
