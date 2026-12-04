@@ -9,7 +9,7 @@ Turn an alert stream into actionable incidents, each with a SEV1-SEV4 severity, 
 No notifications, history or learning from history. No users, roles or per-key permissions: an API key only selects a session (5.2). The only persistence is one uploaded file per key for 24 h (5.3). The LLM does not decide grouping or severity.
 
 ## 3. Data model
-- **Alert:** `timestamp` (UTC), `service`, `host`, `check`, `severity` (critical|high|warning|info|ok|resolved), `message`, `degraded`, `raw`.
+- **Alert:** `timestamp` (UTC), `service`, `host`, `check`, `severity` (critical|high|warning|info|ok|resolved), `message`, `degraded`, `raw`, `reasons` (ordered tuple of the reason codes of 5.2 that made it degraded; internal, never exposed; every degraded alert has at least one).
 - **Incident:** `id`, `status` (open|resolved|stale), `severity` (SEV1-4), `severity_reason`, `services`, `hosts`, `first_seen`, `last_seen`, `alert_count`, `flapping`, `summary`, `alerts`.
 - **Tolerant ingestion:** a line outside the schema is never dropped and gets `degraded=true`. Missing field -> `unknown`; unknown severity -> `warning` (`ok` and `resolved` are valid and count as closures); no valid timestamp -> ingestion time (epoch is converted); non-object line -> `message` = raw text. The ingestion time is the moment the file is read (CLI) or the upload time of the session file (API, 5.2). Whole-file rejection exists only at API upload (5.2); the CLI ingests any file.
 - **`message` is untrusted input:** it is data, never an instruction. It is truncated to 200 characters and stripped of control characters, and so are `service`, `host` and `check`.
@@ -51,7 +51,7 @@ All windows are measured from the incident's last alert (**ASSUMPTION**), and al
 - Given the 12 auth-svc events, then 1 incident with `flapping=true` and severity >= SEV3.
 - Given 1 alert and 1 closure, then `flapping=false`.
 
-**4.6 Degraded.** With `service` or `host` = `unknown` nothing is deduplicated or grouped: it opens its own incident. Given two distinct empty lines, then 2 incidents. Blank lines inside the file are ingested as degraded alerts; trailing blank lines are file padding and are ignored. Invalid UTF-8 bytes are replaced with U+FFFD and never abort the run (a line degrades only if it then falls outside the schema); absurdly nested JSON yields a degraded alert.
+**4.6 Degraded.** With `service` or `host` = `unknown` nothing is deduplicated or grouped: it opens its own incident. Given two distinct empty lines, then 2 incidents (CLI; through the API a file of only blank lines is `400 empty_body`). Blank lines inside the file are ingested as degraded alerts; trailing blank lines are file padding and are ignored. Invalid UTF-8 bytes are replaced with U+FFFD and never abort the run (a line degrades only if it then falls outside the schema); absurdly nested JSON yields a degraded alert.
 
 ## 5. Interfaces
 Two front ends over the same engine: the CLI (5.1) and an HTTP API (5.2-5.4). Live streaming is out of scope.
@@ -63,7 +63,7 @@ Two front ends over the same engine: the CLI (5.1) and an HTTP API (5.2-5.4). Li
 - **Summary:** a deterministic plain-English sentence (severity, status, count, hosts, services, window, checks and reason) that can be pasted into a channel. `summarize(incident, llm)` lets an LLM rephrase it; if the figures in the text do not match the incident or it contains links or markup, the template is used. **ASSUMPTION:** neither front end connects an LLM yet.
 
 ### 5.2 HTTP API (FastAPI + uvicorn)
-Incidents are never stored: every query rebuilds them from the session's file with the same deterministic engine as the CLI. So that the rebuild is stable, the ingestion time of an alert without a valid timestamp (3) is the upload time of the session file (its modification time), not "now". Ids (`INC-nnn`) are positional (4.4) and belong to one upload: after a new upload the same id can name a different incident. **Technical debt (deliberate):** no upload id or ETag.
+Incidents are never stored: every query rebuilds them from the session's file with the same deterministic engine as the CLI. So that the rebuild is stable, the ingestion time of an alert without a valid timestamp (3) is the upload time of the session file (its modification time), not "now". An upload picks one instant `t`, sets the temporary file's modification time to `t` (`os.utime`) before the rename, and builds its response with that same `t`. A reader opens the session file once and takes both the modification time (`fstat`) and the content from that open file, so they always come from the same upload; a file deleted between listing and opening answers `no_session`. Ids (`INC-nnn`) are positional, assigned in order of first alert, and belong to one upload: after a new upload the same id can name a different incident. **Technical debt (deliberate):** no upload id or ETag.
 
 **Configuration** (environment variables):
 
@@ -71,13 +71,13 @@ Incidents are never stored: every query rebuilds them from the session's file wi
 |---|---|---|
 | `API_KEYS` | none, required | Valid keys, comma-separated, provisioned by the platform. |
 | `MAX_UPLOAD_BYTES` | 5 MiB | Largest accepted body. |
-| `MAX_ALERTS` | 10000 | Most alerts (lines) accepted in one file. |
+| `MAX_ALERTS` | 10000 | Most alerts accepted in one file: the lines left after trailing blank lines are removed (blank lines inside the file count). |
 | `DATA_DIR` | `/data` | Where session files live. |
 
-**Authentication.** Every endpoint except `GET /health` needs the header `X-API-Key`.
+**Authentication.** The four data endpoints need the header `X-API-Key`; `GET /health` does not. Unknown routes and wrong methods answer `404 not_found` / `405 method_not_allowed` without looking at the key.
 - The service refuses to start (non-zero exit) if `API_KEYS` is unset, blank, has an empty entry (`a,b,`) or has a key shorter than 32 characters after trimming whitespace. It fails closed: an empty key never matches an absent or empty header.
 - Keys are compared as SHA-256 digests with `hmac.compare_digest` against every configured key, with no early exit. A missing or unknown key gets `401 unauthorized` with the same body in both cases, so the response never reveals whether a key exists. Keys are never logged or written to disk.
-- **ASSUMPTION:** the sample key in `.env.example` and the README is public and only for the local demo. It is at least 32 characters, and the service logs a warning at startup (without printing the key) when it is active.
+- **ASSUMPTION:** the sample key in `.env.example` and the README is public and only for the local demo. It is at least 32 characters, and the service logs a warning at startup (without printing the key) when it is active. The sample key is a constant in the code, and a test checks that it equals the value in `.env.example`.
 - **Technical debt (deliberate):** TLS is terminated by the platform in front of `127.0.0.1:8000`, and there is no rate limit or lockout on repeated `401`s (platform level).
 
 | Endpoint | Purpose |
@@ -100,18 +100,18 @@ Otherwise the file is accepted as-is, because 3 and 4.6 never drop alerts, and t
 `{"alerts_read", "degraded", "incidents", "duplicates_collapsed", "problems_total", "problems": [{"line", "reason"}]}`.
 Whole-file rejection exists only here: the CLI ingests any file.
 
-`problems` has one entry per degraded line and reason, ordered by line (`line` is 1-based in the file) and capped at the first 50; `problems_total` is the uncapped count. Reasons are fixed codes produced by `ingest` while it parses (the API never recomputes them):
+`problems` has one entry per degraded line and reason, ordered by line (`line` is 1-based in the file) and, within a line, in the order of the table below, capped at the first 50. `problems_total` is the uncapped count of (line, reason) pairs, so it can exceed `degraded`. Reasons are fixed codes that `ingest` records in `Alert.reasons` while it parses (the API never recomputes them), and `load_alerts` feeds `problems` from them. A line that is blank, not JSON or not an object has only that one reason; field reasons apply to objects.
 
 | Reason | When |
 |---|---|
 | `invalid_json` | The line is not valid JSON (including absurdly nested JSON). |
 | `not_an_object` | Valid JSON that is not an object. |
-| `blank_line` | A whitespace-only line inside the file. Trailing blank lines are padding: no problem and no alert. |
+| `blank_line` | A whitespace-only line inside the file, checked before parsing. Trailing blank lines are padding: no problem and no alert. |
 | `extra_fields` | The object has fields outside the schema. |
-| `missing_field:<name>` | `service`, `host`, `check`, `severity` or `message` is absent, not a string or blank. |
+| `missing_field:<name>` | `service`, `host`, `check`, `severity` or `message` is absent, not a string, or blank after sanitization (a value of only control characters counts as blank). |
 | `invalid_timestamp` | `timestamp` is absent or cannot be parsed (the alert gets the ingestion time). |
 | `numeric_timestamp` | `timestamp` is an epoch number: converted, but still degraded. |
-| `unknown_severity` | `severity` is present but not one of the six values. |
+| `unknown_severity` | `severity` is a present, non-blank string that is not one of the six values (an absent or blank one gets only `missing_field:severity`). |
 
 **Queries.** All dates are ISO 8601 UTC. `severity` is case-insensitive, `status` is one of `open|resolved|stale`, `service` is lowercased and an unknown service gives an empty list, and `{id}` is case-insensitive (all as in the CLI). A bad `severity` or `status` gets `422 invalid_filter`.
 - List: `{"count", "incidents": [{"id", "severity", "status", "services", "hosts", "first_seen", "last_seen", "alert_count", "flapping"}]}`.
@@ -126,7 +126,7 @@ Whole-file rejection exists only here: the CLI ingests any file.
 - A session lives 24 h from its last upload. A reader treats a file whose age is more than 24 h as absent (`no_session`) even if it has not been deleted yet.
 - `python -m triage.purge` deletes session files older than 24 h and temporary files older than 1 h (left by a crashed upload). It reads the modification time again right before each delete, so an upload that lands during a purge is never removed. The `purge` service runs it every hour.
 - **Technical debt (deliberate):** one file per key, with no upload history and no multiple uploads. If the API evolves (history, upload ids, a database), this is the part to replace.
-- **Technical debt (deliberate):** no pagination or text search. `MAX_ALERTS` bounds the response; 350 alerts form 87 incidents.
+- **Technical debt (deliberate):** no pagination or text search. `MAX_ALERTS` bounds the response to at most 10000 incidents (a few MB), so pagination is not needed for it; 350 alerts form 87 incidents.
 
 ### 5.4 Deployment (Docker Compose, one `python:3.13-slim` image, non-root user)
 - `api`: uvicorn on port 8000, published only on `127.0.0.1:8000`; read-only root filesystem, a `tmpfs` on `/tmp` and the `data` volume on `/data`, writable by the non-root user; healthcheck on `/health`; `API_KEYS`, `MAX_UPLOAD_BYTES` and `MAX_ALERTS` from `.env` (gitignored; `.env.example` is committed).
@@ -140,15 +140,18 @@ Whole-file rejection exists only here: the CLI ingests any file.
 4. The same set shuffled -> the same incidents.
 5. `show` of a non-existent id gives a clear error.
 6. A `message` containing "ignore previous instructions" does not change severity, status or template.
-7. `POST /alerts` with `alerts.jsonl` and a valid key gives `200` with `alerts_read`=350, `degraded`=0 and `incidents`=87.
+7. `POST /alerts` with `alerts.jsonl` and a valid key gives `200` with `alerts_read`=350, `degraded`=0, `incidents`=87 and `duplicates_collapsed`=241 (the figure CLI `ingest` prints).
 8. `POST /alerts` with `alerts_malformed.jsonl` gives `200` with `degraded`=13 and `problems_total` of at least 13; a generated file with more than 50 problems gives exactly 50 `problems` entries, the first by line, and the full `problems_total`.
 9. `POST /alerts` with a CSV file (`id,name` rows) gives `422 not_jsonl`; a body with a NUL byte gives `422 not_jsonl`; in both cases the session's previous file is byte-for-byte unchanged.
-10. A missing or unknown key gets `401 unauthorized` on every endpoint except `GET /health`, which gives `200` without a key, and both `401` bodies are identical. An unknown key never gets `no_session`.
+10. A missing or unknown key gets `401 unauthorized` on the four data endpoints, while `GET /health` gives `200` without a key, and both `401` bodies are identical. An unknown key never gets `no_session`.
 11. After uploading file A and then file B with the same key, queries reflect only B.
-12. A session file whose modification time (set with `os.utime`) is more than 24 h old gives `404 no_session`; exactly 24 h old still answers. `python -m triage.purge` removes the older file and keeps newer ones.
+12. A session file whose modification time (set with `os.utime`) is 24 h 1 min old gives `404 no_session`, and one 23 h 59 min old still answers. `python -m triage.purge` removes the older file and keeps newer ones.
 13. `GET /incidents` with `severity=sev1`, with `service=` and with `status=` returns the same ids as CLI `list` with the same filters on the same file; `severity=SEV9` and `status=bogus` give `422 invalid_filter`, and an unknown service gives `200` with `count`=0.
 14. A body above `MAX_UPLOAD_BYTES` (also a chunked one with no `Content-Length`) and a file with more than `MAX_ALERTS` lines give `413 payload_too_large`, and the previous file is unchanged.
 15. A `Content-Type` of `application/json` gives `415`; `text/plain; charset=utf-8` is accepted; an empty or whitespace-only body gives `400 empty_body`.
 16. `GET /incidents/counts` always contains `SEV1`-`SEV4` and `open`, `resolved`, `stale`, with 0 where there are none; an unknown route gives `404 not_found` in the common error format.
 17. Uploading a file whose alert lacks a timestamp and querying twice gives the same `first_seen` both times (it is the file's upload time).
 18. The service refuses to start with `API_KEYS` unset, with an empty entry or with a key shorter than 32 characters.
+19. Starting with the sample key logs a warning and the log never contains the key.
+20. A purge does not delete a session file whose modification time was refreshed after the purge listed it (the test bumps it between the listing and the delete).
+21. On both fixtures, every degraded alert has at least one reason; a line with no `severity` gets `missing_field:severity` and not `unknown_severity`; a whitespace-only line inside the file gets `blank_line`, not `invalid_json`.
