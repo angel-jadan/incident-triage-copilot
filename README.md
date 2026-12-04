@@ -81,7 +81,7 @@ docker compose up --build
 ```
 - `api`: `http://127.0.0.1:8000` (published only on localhost). `purge`: deletes sessions older than 24 h, every hour.
 - The CLI in Docker: `docker compose run --rm cli list /app/alerts.jsonl`.
-- `.env` holds `API_KEYS` (comma-separated, each at least 32 characters; the service refuses to start otherwise), `MAX_UPLOAD_BYTES` (default 5 MiB) and `MAX_ALERTS` (default 10000).
+- `.env` is required: Compose stops with an error if it is missing. It holds `API_KEYS` (comma-separated, each at least 32 characters; the service refuses to start otherwise), `MAX_UPLOAD_BYTES` (default 5 MiB) and `MAX_ALERTS` (default 10000).
 - **Demo key.** `.env.example` ships a public key that only makes sense locally. Replace it in any other environment:
 ```
 demo-key-local-only-0123456789abcdef
@@ -115,6 +115,7 @@ curl -s -H "X-API-Key: demo-key-local-only-0123456789abcdef" "http://127.0.0.1:8
 - **Errors** always look like `{"error": "<code>", "detail": "<text>"}`; the codes are listed in SPEC 5.2.
 - Incident ids (`INC-nnn`) belong to one upload: after a new upload the same id can name another incident.
 - TLS and rate limiting are left to the platform in front of the service.
+- The API is supported on Linux, which is what the Docker image runs. The CLI and the tests run on any platform.
 
 ## Input format
 One JSON object per line:
