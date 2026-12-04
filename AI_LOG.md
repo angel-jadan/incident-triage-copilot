@@ -2,7 +2,7 @@
 
 Draft written by Claude from the session; the owner (Angel) must review it and adjust it in their own words.
 
-**Start:** 2026-12-03 20:20  |  **Finish:** 2026-12-04 00:00 (local time, 3 h 40 min)
+**Start:** 2026-12-03 20:20  |  **Finish:** 2026-12-04 00:10 (local time, 3 h 50 min)
 
 ## 1. The spec's numeric criterion was unreachable
 SPEC.md promised "fewer than 60 incidents" for 350 alerts. That number was Claude's estimate, not a measurement. With the spec's own rules the result is 87 incidents: 66 are loose `node` notices that rule 4.2(a) deliberately does not group. Decision: the rules win over the estimate, so the criterion became "fewer than 20 SEV1-SEV3 incidents" (measured: 15) and was recorded in the ledger and in the commit. Cost: the spec was edited before Angel reviewed it.
