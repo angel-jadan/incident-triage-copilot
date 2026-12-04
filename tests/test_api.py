@@ -403,3 +403,34 @@ def test_unexpected_failure_logs_the_error_type_but_not_its_message(loaded, monk
     monkeypatch.setattr(sessions, "load", boom)
     loaded.get("/incidents", headers=AUTH)
     assert "RuntimeError" in caplog.text and "secret detail" not in caplog.text
+
+
+@pytest.mark.parametrize("value, enabled", [(None, False), ("0", False), ("true", False), ("", False), ("1", True)])
+def test_docs_are_enabled_only_by_enable_docs_1(value, enabled):
+    env = {"API_KEYS": KEY} | ({} if value is None else {"ENABLE_DOCS": value})
+    assert load_settings(env).enable_docs is enabled
+
+
+def test_enabled_docs_serve_swagger_and_the_schema_but_not_redoc(tmp_path):
+    client = make_client(tmp_path, ENABLE_DOCS="1")
+    assert client.get("/docs").status_code == 200 and client.get("/openapi.json").status_code == 200
+    assert is_error(client.get("/redoc"), 404, "not_found")
+
+
+def test_schema_declares_the_key_header_and_the_upload_body(tmp_path):
+    schema = make_client(tmp_path, ENABLE_DOCS="1").get("/openapi.json").json()
+    schemes = schema["components"]["securitySchemes"]
+    assert list(schemes.values()) == [{"type": "apiKey", "in": "header", "name": "X-API-Key"}]
+    paths = schema["paths"]
+    for path, method in (("/alerts", "post"), ("/incidents", "get"), ("/incidents/counts", "get"),
+                         ("/incidents/{incident_id}", "get")):
+        assert paths[path][method]["security"] == [{name: []} for name in schemes], path
+    assert "security" not in paths["/health"]["get"]
+    body = paths["/alerts"]["post"]["requestBody"]
+    assert body["required"] and set(body["content"]) == {"application/x-ndjson", "text/plain"}
+
+
+def test_enabled_docs_do_not_open_the_data_endpoints(tmp_path):
+    client = make_client(tmp_path, ENABLE_DOCS="1")
+    assert is_error(client.get("/incidents"), 401, "unauthorized")
+    assert upload(client, GOOD).status_code == 200

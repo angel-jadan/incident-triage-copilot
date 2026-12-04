@@ -5,9 +5,10 @@ import os
 import time
 from dataclasses import dataclass
 
-from fastapi import Depends, FastAPI, Header, Request
+from fastapi import Depends, FastAPI, Request, Security
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.security import APIKeyHeader
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 
@@ -23,6 +24,11 @@ STATUSES = ("open", "resolved", "stale")
 
 MEDIA_TYPES = ("application/x-ndjson", "text/plain")
 MAX_PROBLEMS = 50
+# auto_error=False: a missing key must reach session() and get the common 401, not FastAPI's own error.
+_KEY_HEADER = APIKeyHeader(name="X-API-Key", auto_error=False)
+# The upload reads the raw body from the request, so the schema has to be told what that body is.
+_UPLOAD_BODY = {"requestBody": {"required": True, "content": {
+    m: {"schema": {"type": "string", "description": "alerts file, one JSON object per line"}} for m in MEDIA_TYPES}}}
 _NOT_OBJECT = (("blank_line",), ("invalid_json",), ("not_an_object",))  # reasons of a line that is no JSON object
 
 SAMPLE_KEY = "demo-key-local-only-0123456789abcdef"  # public, local demo only; must equal .env.example
@@ -36,6 +42,7 @@ class Settings:
     max_alerts: int = 10000
     data_dir: str = "/data"
     sample_key_active: bool = False
+    enable_docs: bool = False  # /docs and /openapi.json show the schema without a key, so they are opt-in
 
 
 def _positive(env, name: str, default: int) -> int:
@@ -61,6 +68,7 @@ def load_settings(env) -> Settings:
         max_alerts=_positive(env, "MAX_ALERTS", 10000),
         data_dir=env.get("DATA_DIR", "/data"),
         sample_key_active=SAMPLE_KEY in keys,
+        enable_docs=env.get("ENABLE_DOCS") == "1",
     )
 
 
@@ -82,7 +90,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         raise ValueError("DATA_DIR must be an existing writable directory")
     if settings.sample_key_active:
         log.warning("the public sample API key is active: use it only for the local demo")
-    app = FastAPI(title="Incident Triage Copilot", docs_url=None, redoc_url=None, openapi_url=None)
+    docs = settings.enable_docs
+    app = FastAPI(title="Incident Triage Copilot", docs_url="/docs" if docs else None, redoc_url=None,
+                  openapi_url="/openapi.json" if docs else None)
     app.router.redirect_slashes = False  # "/incidents/" is not_found, never a redirect outside the error format
 
     # One error format for every failure, FastAPI's own included; details never echo client input.
@@ -105,7 +115,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         log.error("unhandled error: %s", type(e).__name__)
         return _error(500, "internal_error", "internal error")
 
-    def session(x_api_key: str | None = Header(default=None)) -> str:
+    def session(x_api_key: str | None = Security(_KEY_HEADER)) -> str:
         """The caller's session digest, or 401. Every configured key is compared, with no early exit."""
         given = sessions.digest(x_api_key or "")
         known = False
@@ -119,7 +129,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def health():
         return {"status": "ok"}
 
-    @app.post("/alerts")
+    @app.post("/alerts", openapi_extra=_UPLOAD_BODY)
     async def upload(request: Request, digest: str = Depends(session)):
         # SPEC 5.2 check order: 401 (above, before the body is read), 415, 413, 400, 422 (NUL), 413 (MAX_ALERTS), 422.
         media = request.headers.get("content-type", "").split(";")[0].strip().lower()
