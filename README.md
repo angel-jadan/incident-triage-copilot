@@ -8,7 +8,7 @@ python -m venv .venv
 # activar el entorno (ver abajo), luego:
 python -m pip install -r requirements-dev.txt
 ```
-Activa el entorno (`.venv\Scriptsctivate` en Windows, `source .venv/bin/activate` en Linux/macOS) y usa `python` en los comandos de abajo.
+Activa el entorno (`.venv\Scripts\activate` en Windows, `source .venv/bin/activate` en Linux/macOS) y usa `python` en los comandos de abajo.
 
 ## Correr
 ```
