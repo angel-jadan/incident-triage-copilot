@@ -15,7 +15,7 @@ class Alert:
     seq: int  # posición de entrada, desempata timestamps iguales
 
 
-SEVERITY_RANK = {"info": 0, "warning": 1, "high": 2, "critical": 3}
+SEVERITY_RANK = {"ok": 0, "resolved": 0, "info": 0, "warning": 1, "high": 2, "critical": 3}
 
 
 @dataclass

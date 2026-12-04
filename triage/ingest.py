@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 
 from .models import Alert
 
-SEVERITIES = {"critical", "high", "warning", "info"}
+SEVERITIES = {"critical", "high", "warning", "info", "ok", "resolved"}
 FIELDS = ("timestamp", "service", "host", "check", "severity", "message")
 MAX_MESSAGE = 200
 

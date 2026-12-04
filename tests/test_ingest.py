@@ -78,3 +78,8 @@ def test_extra_fields_mark_degraded():
 def test_names_lowercased_not_degraded():
     a = parse_line(line(service="AUTH-SVC", check="HealthCheck"), 0, NOW)
     assert (a.service, a.check, a.degraded) == ("auth-svc", "healthcheck", False)
+
+
+def test_ok_and_resolved_severities_are_kept():
+    assert parse_line(line(severity="OK"), 0, NOW).severity == "ok"
+    assert not parse_line(line(severity="resolved"), 0, NOW).degraded
