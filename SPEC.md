@@ -9,9 +9,9 @@ Convertir un stream de alertas en incidentes accionables, cada uno con severidad
 Sin autenticación, persistencia entre ejecuciones, notificaciones ni aprendizaje histórico. El LLM no decide agrupación ni severidad.
 
 ## 3. Modelo de datos
-- **Alerta:** `timestamp` (UTC), `service`, `host`, `check`, `severity` (critical|high|warning|info), `message`, `degraded`, `raw`.
+- **Alerta:** `timestamp` (UTC), `service`, `host`, `check`, `severity` (critical|high|warning|info|ok|resolved), `message`, `degraded`, `raw`.
 - **Incidente:** `id`, `status` (open|resolved|stale), `severity` (SEV1-4), `severity_reason`, `services`, `hosts`, `first_seen`, `last_seen`, `alert_count`, `flapping`, `summary`, `alerts`.
-- **Ingesta tolerante:** una línea fuera de esquema nunca se descarta y queda `degraded=true`. Campo faltante -> `unknown`; severidad desconocida -> `warning`; sin timestamp válido -> hora de ingesta (epoch se convierte); línea no-objeto -> `message`=texto crudo.
+- **Ingesta tolerante:** una línea fuera de esquema nunca se descarta y queda `degraded=true`. Campo faltante -> `unknown`; severidad desconocida -> `warning` (`ok` y `resolved` son válidas y cuentan como cierre); sin timestamp válido -> hora de ingesta (epoch se convierte); línea no-objeto -> `message`=texto crudo.
 - **`message` es input no confiable:** es dato, nunca instrucción. Se trunca a 200 caracteres y sin caracteres de control.
 
 ## 4. Reglas
