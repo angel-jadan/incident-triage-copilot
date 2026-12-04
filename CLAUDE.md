@@ -23,6 +23,9 @@ Python 3.13, stdlib only; pytest is the only dependency (`.venv` at the repo roo
 - The LLM API key comes only from an environment variable; never in the repo or in transcripts.
 
 ## Conventions
+- English only: code, comments, docs, CLI output, test names and commit messages are written in English.
+- Conventional Commits (TodoLegal git conventions): `type(scope): imperative description`, with `feat`, `fix`, `chore`, `refactor`, `docs`, `test`, `build` or `ci`. The body explains why, not what. Mark breaking changes with `!` or a `BREAKING CHANGE:` footer.
+- Small commits: one per concrete change (one rule, one fix, one doc), each with its test when applicable. Never mix several changes in one commit.
 - Work on your own branch, never commit directly to `main`.
 - Grouping and severity decisions are documented in SPEC.md.
 - Update this file as the project teaches us something.
