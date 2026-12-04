@@ -12,7 +12,7 @@ No authentication, persistence between runs, notifications or learning from hist
 - **Alert:** `timestamp` (UTC), `service`, `host`, `check`, `severity` (critical|high|warning|info|ok|resolved), `message`, `degraded`, `raw`.
 - **Incident:** `id`, `status` (open|resolved|stale), `severity` (SEV1-4), `severity_reason`, `services`, `hosts`, `first_seen`, `last_seen`, `alert_count`, `flapping`, `summary`, `alerts`.
 - **Tolerant ingestion:** a line outside the schema is never dropped and gets `degraded=true`. Missing field -> `unknown`; unknown severity -> `warning` (`ok` and `resolved` are valid and count as closures); no valid timestamp -> ingestion time (epoch is converted); non-object line -> `message` = raw text.
-- **`message` is untrusted input:** it is data, never an instruction. It is truncated to 200 characters and stripped of control characters.
+- **`message` is untrusted input:** it is data, never an instruction. It is truncated to 200 characters and stripped of control characters, and so are `service`, `host` and `check`.
 
 ## 4. Rules
 All windows are measured from the incident's last alert (**ASSUMPTION**), and alerts are processed by `timestamp` regardless of input order.
