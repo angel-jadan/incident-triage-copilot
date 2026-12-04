@@ -33,3 +33,13 @@ The project rule is a failing test before the code. For the API settings (`3e303
 
 ## 10. A helper script corrupted the code it was writing
 Claude edited `ingest.py` through a shell script, and the shell turned the two characters `\n` inside a string into a real line break. The file no longer parsed and the whole suite failed to load (6 collection errors). It was the second time in the project: an earlier script had turned a regex `\b` into a backspace character. The fix was to make such edits with the file-editing tool and to scan for control characters before each commit.
+
+## Pull requests
+All work reached `main` through pull requests opened by Claude and merged by Angel; the agent never merges.
+
+| PR | Title | Branch |
+|---|---|---|
+| [#1](https://github.com/angel-jadan/incident-triage-copilot/pull/1) | feat: add incident triage CLI | `feat/engine` |
+| [#2](https://github.com/angel-jadan/incident-triage-copilot/pull/2) | fix: use singular forms for counts of one in output | `feat/engine` |
+| [#3](https://github.com/angel-jadan/incident-triage-copilot/pull/3) | feat(api): add HTTP API, 24 h sessions and Docker Compose | `feat/api` |
+| [#4](https://github.com/angel-jadan/incident-triage-copilot/pull/4) | docs(ai-log): add API-phase moments, times and the PR list | `feat/api` |
