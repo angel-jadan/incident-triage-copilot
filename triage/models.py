@@ -13,6 +13,7 @@ class Alert:
     degraded: bool
     raw: str
     seq: int  # input position, breaks ties between equal timestamps
+    ts_synthetic: bool = False  # timestamp is the ingestion time, not a real one
 
 
 SEVERITY_RANK = {"ok": 0, "resolved": 0, "info": 0, "warning": 1, "high": 2, "critical": 3}

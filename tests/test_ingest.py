@@ -83,3 +83,14 @@ def test_names_lowercased_not_degraded():
 def test_ok_and_resolved_severities_are_kept():
     assert parse_line(line(severity="OK"), 0, NOW).severity == "ok"
     assert not parse_line(line(severity="resolved"), 0, NOW).degraded
+
+
+def test_synthetic_timestamp_flagged_for_missing_invalid_and_non_json():
+    assert parse_line(line(timestamp=None), 0, NOW).ts_synthetic
+    assert parse_line(line(timestamp="yesterday at three"), 0, NOW).ts_synthetic
+    assert parse_line("this is not json", 0, NOW).ts_synthetic
+
+
+def test_real_timestamp_not_flagged_including_converted_epoch():
+    assert not parse_line(line(), 0, NOW).ts_synthetic
+    assert not parse_line(line(timestamp=1796115600), 0, NOW).ts_synthetic

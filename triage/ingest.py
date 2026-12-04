@@ -31,7 +31,7 @@ def parse_line(line: str, seq: int, ingest_time: datetime) -> Alert:
     except ValueError:
         data = None
     if not isinstance(data, dict):
-        return Alert(ingest_time, "unknown", "unknown", "unknown", "warning", _clean(raw), True, raw, seq)
+        return Alert(ingest_time, "unknown", "unknown", "unknown", "warning", _clean(raw), True, raw, seq, True)
 
     degraded = set(data) - set(FIELDS) != set()  # extra fields
     text = {}
@@ -42,6 +42,7 @@ def parse_line(line: str, seq: int, ingest_time: datetime) -> Alert:
         else:
             text[f], degraded = "unknown", True
     ts = _parse_time(data.get("timestamp"))
+    synthetic = ts is None
     if ts is None or not isinstance(data.get("timestamp"), str):
         degraded = True  # a numeric epoch is converted but stays degraded
         ts = ts or ingest_time
@@ -49,7 +50,7 @@ def parse_line(line: str, seq: int, ingest_time: datetime) -> Alert:
     if severity not in SEVERITIES:
         severity, degraded = "warning", True
     return Alert(ts, text["service"].lower(), text["host"].lower(), text["check"].lower(), severity,
-                 _clean(text["message"]) if text["message"] != "unknown" else "unknown", degraded, raw, seq)
+                 _clean(text["message"]) if text["message"] != "unknown" else "unknown", degraded, raw, seq, synthetic)
 
 
 def load_alerts(path: str, ingest_time: datetime | None = None) -> list[Alert]:
