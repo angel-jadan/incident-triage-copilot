@@ -65,3 +65,10 @@ def test_sev2_critical_reason_cites_real_host_and_service_counts():
 def test_sev2_critical_single_host_reason_stays_singular():
     sev, reason = classify(build_incidents([alert(0, "s", "h1", "c1", "critical")])[0])
     assert sev == "SEV2" and "1 host of 1 service" in reason
+
+
+def test_reasons_use_singular_for_one_host_and_one_alert():
+    inc = build_incidents([alert(0, "rds-orders-prod", "x", "fo", "critical"), alert(1, "payments-api", "x", "t", "critical")])[0]
+    assert classify(inc) == ("SEV1", "2 critical alerts across 1 host and 2 services")
+    assert classify(build_incidents([alert(0, "web", "h1", "c", "critical")])[0])[1] == "1 critical alert on 1 host of 1 service"
+    assert classify(build_incidents([alert(0, "web", "h1", "c", "warning")])[0])[1] == "only warning alerts (1 alert, 0 min)"
