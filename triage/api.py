@@ -1,16 +1,23 @@
 """HTTP API over the same engine as the CLI (SPEC 5.2)."""
+import hmac
 import logging
 import os
+import time
 from dataclasses import dataclass
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Header, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from . import sessions
+from .engine import build_incidents
 
 log = logging.getLogger("triage.api")
+
+MEDIA_TYPES = ("application/x-ndjson", "text/plain")
+MAX_PROBLEMS = 50
+_NOT_OBJECT = (("blank_line",), ("invalid_json",), ("not_an_object",))  # reasons of a line that is no JSON object
 
 SAMPLE_KEY = "demo-key-local-only-0123456789abcdef"  # public, local demo only; must equal .env.example
 MIN_KEY_LENGTH = 32
@@ -88,8 +95,61 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         log.exception("unhandled error")
         return _error(500, "internal_error", "internal error")
 
+    def session(x_api_key: str | None = Header(default=None)) -> str:
+        """The caller's session digest, or 401. Every configured key is compared, with no early exit."""
+        given = sessions.digest(x_api_key or "")
+        known = False
+        for d in settings.key_digests:
+            known |= hmac.compare_digest(d, given)
+        if not x_api_key or not known:
+            raise ApiError(401, "unauthorized", "missing or invalid API key")
+        return given
+
     @app.get("/health")
     async def health():
         return {"status": "ok"}
+
+    @app.post("/alerts")
+    async def upload(request: Request, digest: str = Depends(session)):
+        # SPEC 5.2 check order: 401 (above, before the body is read), 415, 413, 400, 422, MAX_ALERTS.
+        media = request.headers.get("content-type", "").split(";")[0].strip().lower()
+        encoding = request.headers.get("content-encoding", "").strip().lower()
+        if media not in MEDIA_TYPES or encoding not in ("", "identity"):  # a body is never decompressed
+            raise ApiError(415, "unsupported_media_type", "send application/x-ndjson or text/plain, not encoded")
+        too_large = ApiError(413, "payload_too_large", "the body exceeds MAX_UPLOAD_BYTES")
+        length = request.headers.get("content-length", "")
+        if length.isdigit() and int(length) > settings.max_upload_bytes:
+            raise too_large
+        body = bytearray()
+        async for chunk in request.stream():  # count real bytes: a chunked body declares no length
+            body += chunk
+            if len(body) > settings.max_upload_bytes:
+                raise too_large
+        if not body.strip():
+            raise ApiError(400, "empty_body", "the body is empty")
+        not_jsonl = ApiError(422, "not_jsonl", "the body is not a JSON Lines file")
+        if 0 in body:  # a NUL byte means binary content
+            raise not_jsonl
+
+        temp = sessions.write_temp(settings.data_dir, digest, bytes(body), time.time())
+        try:
+            alerts = sessions.read(temp)  # parsed exactly as every later query will parse it
+            if all(a.reasons[:1] in _NOT_OBJECT for a in alerts):
+                raise not_jsonl
+            if len(alerts) > settings.max_alerts:
+                raise ApiError(413, "payload_too_large", "the file has more alerts than MAX_ALERTS")
+            incidents = build_incidents(alerts)
+            sessions.commit(temp, settings.data_dir, digest)
+        finally:
+            temp.unlink(missing_ok=True)  # a rejected upload leaves nothing behind
+        problems = [{"line": a.seq + 1, "reason": r} for a in alerts for r in a.reasons]
+        return {
+            "alerts_read": len(alerts),
+            "degraded": sum(a.degraded for a in alerts),
+            "incidents": len(incidents),
+            "duplicates_collapsed": sum(i.duplicates for i in incidents),
+            "problems_total": len(problems),
+            "problems": problems[:MAX_PROBLEMS],
+        }
 
     return app
