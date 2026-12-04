@@ -121,7 +121,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/alerts")
     async def upload(request: Request, digest: str = Depends(session)):
-        # SPEC 5.2 check order: 401 (above, before the body is read), 415, 413, 400, 422, MAX_ALERTS.
+        # SPEC 5.2 check order: 401 (above, before the body is read), 415, 413, 400, 422 (NUL), 413 (MAX_ALERTS), 422.
         media = request.headers.get("content-type", "").split(";")[0].strip().lower()
         encoding = request.headers.get("content-encoding", "").strip().lower()
         if media not in MEDIA_TYPES or encoding not in ("", "identity"):  # a body is never decompressed
