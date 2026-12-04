@@ -12,8 +12,13 @@ from starlette.exceptions import HTTPException
 
 from . import sessions
 from .engine import build_incidents
+from .models import Incident
+from .summary import summarize
 
 log = logging.getLogger("triage.api")
+
+SEVERITIES = ("SEV1", "SEV2", "SEV3", "SEV4")
+STATUSES = ("open", "resolved", "stale")
 
 MEDIA_TYPES = ("application/x-ndjson", "text/plain")
 MAX_PROBLEMS = 50
@@ -142,14 +147,69 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             sessions.commit(temp, settings.data_dir, digest)
         finally:
             temp.unlink(missing_ok=True)  # a rejected upload leaves nothing behind
-        problems = [{"line": a.seq + 1, "reason": r} for a in alerts for r in a.reasons]
+        return _report(alerts, incidents)
+
+    def incidents_of(digest: str = Depends(session)) -> list[Incident]:
+        """Incidents are never stored: each query rebuilds them from the session file."""
+        alerts = sessions.load(settings.data_dir, digest, time.time())
+        if alerts is None:
+            raise ApiError(404, "no_session", "no alerts file for this key, or it expired")
+        return build_incidents(alerts)
+
+    # Sync handlers run in the thread pool, so rebuilding incidents does not block the event loop.
+    @app.get("/incidents")
+    def list_incidents(severity: str = "", service: str = "", status: str = "",
+                       incidents: list[Incident] = Depends(incidents_of)):
+        severity = severity.upper()
+        if severity and severity not in SEVERITIES:
+            raise ApiError(422, "invalid_filter", "severity must be one of SEV1, SEV2, SEV3, SEV4")
+        if status and status not in STATUSES:
+            raise ApiError(422, "invalid_filter", "status must be one of open, resolved, stale")
+        shown = [i for i in incidents if (not severity or i.severity == severity)
+                 and (not service or service.lower() in i.services)
+                 and (not status or i.status == status)]
+        shown.sort(key=lambda i: (i.severity, i.first_seen))  # same order as CLI list
+        return {"count": len(shown), "incidents": [_brief(i) for i in shown]}
+
+    @app.get("/incidents/counts")  # declared before /incidents/{id} so "counts" is never read as an id
+    def counts(incidents: list[Incident] = Depends(incidents_of)):
         return {
-            "alerts_read": len(alerts),
-            "degraded": sum(a.degraded for a in alerts),
-            "incidents": len(incidents),
-            "duplicates_collapsed": sum(i.duplicates for i in incidents),
-            "problems_total": len(problems),
-            "problems": problems[:MAX_PROBLEMS],
+            "total": len(incidents),
+            "by_severity": {s: sum(i.severity == s for i in incidents) for s in SEVERITIES},
+            "by_status": {s: sum(i.status == s for i in incidents) for s in STATUSES},
+        }
+
+    @app.get("/incidents/{incident_id}")
+    def detail(incident_id: str, incidents: list[Incident] = Depends(incidents_of)):
+        inc = next((i for i in incidents if i.id == incident_id.upper()), None)
+        if inc is None:
+            raise ApiError(404, "incident_not_found", "no incident with that id in this session")
+        alerts = sorted(inc.alerts, key=lambda a: (a.timestamp, a.seq))
+        return {
+            **_brief(inc),
+            "severity_reason": inc.severity_reason,
+            "summary": summarize(inc),
+            # message is already sanitized by ingest; raw is deliberately left out
+            "alerts": [{"timestamp": a.timestamp.isoformat(), "service": a.service, "host": a.host, "check": a.check,
+                        "severity": a.severity, "message": a.message, "degraded": a.degraded} for a in alerts],
         }
 
     return app
+
+
+def _brief(i: Incident) -> dict:
+    return {"id": i.id, "severity": i.severity, "status": i.status, "services": i.services, "hosts": i.hosts,
+            "first_seen": i.first_seen.isoformat(), "last_seen": i.last_seen.isoformat(),
+            "alert_count": i.alert_count, "flapping": i.flapping}
+
+
+def _report(alerts, incidents) -> dict:
+    problems = [{"line": a.seq + 1, "reason": r} for a in alerts for r in a.reasons]
+    return {
+        "alerts_read": len(alerts),
+        "degraded": sum(a.degraded for a in alerts),
+        "incidents": len(incidents),
+        "duplicates_collapsed": sum(i.duplicates for i in incidents),
+        "problems_total": len(problems),
+        "problems": problems[:MAX_PROBLEMS],
+    }
