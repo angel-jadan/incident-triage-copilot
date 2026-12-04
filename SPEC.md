@@ -56,9 +56,9 @@ Todas las ventanas cuentan desde la última alerta del incidente (**SUPUESTO**),
 ## 5. Interfaces
 Solo CLI (`python -m triage`). La API HTTP y el modo live quedan fuera de esta entrega (stretch).
 - `ingest <archivo>`: alertas leídas, degradadas e incidentes creados.
-- `list [--severity SEV1..4] [--service X] [--status S]`: incluye resueltos.
+- `list [--severity SEV1..4] [--service X] [--status S]`: incluye resueltos y ordena por severidad y luego por primera alerta.
 - `show <id>`: incidente completo con alertas, razón y resumen.
-- **Resumen:** plantilla determinista (severidad, servicios, hosts, conteo, ventana, razón). Un LLM solo puede reformularla; si las cifras del texto no coinciden con el incidente, se usa la plantilla.
+- **Resumen:** una frase en inglés llano, determinista (severidad, estado, conteo, hosts, servicios, ventana, checks y razón), pegable en un canal. `summarize(incident, llm)` permite que un LLM la reformule; si las cifras del texto no coinciden con el incidente o trae enlaces o markup, se usa la plantilla. **SUPUESTO:** la CLI aún no conecta ningún LLM.
 
 ## 6. Criterios de aceptación globales
 1. Con `alerts.jsonl`: suma de `alert_count` = 350 y menos de 20 incidentes SEV1-SEV3.
