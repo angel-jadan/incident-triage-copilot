@@ -1,6 +1,6 @@
 # Incident Triage Copilot
 
-Turns an alert stream (`alerts.jsonl`) into deduplicated, grouped incidents with a SEV1-SEV4 severity and a reason. Python 3.13, standard library only (pytest for tests). The full rules are in [SPEC.md](SPEC.md) and the plan in [PLAN.md](PLAN.md).
+Turns an alert stream (`alerts.jsonl`) into deduplicated, grouped incidents with a SEV1-SEV4 severity and a reason. Python 3.13: the engine and the CLI use only the standard library; the HTTP API adds FastAPI and uvicorn (pytest and httpx for tests). The full rules and the API contract are in [SPEC.md](SPEC.md) and the plan in [PLAN.md](PLAN.md).
 
 ## Install
 ```
