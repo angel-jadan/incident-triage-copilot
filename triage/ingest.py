@@ -33,7 +33,7 @@ def parse_line(line: str, seq: int, ingest_time: datetime) -> Alert:
     if not isinstance(data, dict):
         return Alert(ingest_time, "unknown", "unknown", "unknown", "warning", _clean(raw), True, raw, seq)
 
-    degraded = set(data) - set(FIELDS) != set()  # campos extra
+    degraded = set(data) - set(FIELDS) != set()  # extra fields
     text = {}
     for f in FIELDS[1:]:
         v = data.get(f)
@@ -43,7 +43,7 @@ def parse_line(line: str, seq: int, ingest_time: datetime) -> Alert:
             text[f], degraded = "unknown", True
     ts = _parse_time(data.get("timestamp"))
     if ts is None or not isinstance(data.get("timestamp"), str):
-        degraded = True  # epoch numérico se convierte pero queda degradado
+        degraded = True  # a numeric epoch is converted but stays degraded
         ts = ts or ingest_time
     severity = text["severity"].lower()
     if severity not in SEVERITIES:
