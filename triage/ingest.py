@@ -28,7 +28,7 @@ def parse_line(line: str, seq: int, ingest_time: datetime) -> Alert:
     raw = line.rstrip("\n")
     try:
         data = json.loads(raw)
-    except ValueError:
+    except (ValueError, RecursionError):  # RecursionError: absurdly nested JSON
         data = None
     if not isinstance(data, dict):
         return Alert(ingest_time, "unknown", "unknown", "unknown", "warning", _clean(raw), True, raw, seq, True)

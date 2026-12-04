@@ -114,3 +114,8 @@ def test_two_blank_lines_give_two_incidents(tmp_path):
     f = tmp_path / "a.jsonl"
     f.write_text("\n\n" + line() + "\n", encoding="utf-8")
     assert len(build_incidents(load_alerts(str(f), NOW))) == 3
+
+
+def test_deeply_nested_json_is_degraded_not_a_crash():
+    a = parse_line("[" * 100000 + "]" * 100000, 0, NOW)
+    assert a.degraded and a.service == "unknown"
