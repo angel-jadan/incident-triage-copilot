@@ -1,7 +1,10 @@
+import logging
+
 import pytest
+from fastapi.testclient import TestClient
 
 from triage import sessions
-from triage.api import SAMPLE_KEY, load_settings
+from triage.api import SAMPLE_KEY, create_app, load_settings
 
 KEY = "test-key-" + "x" * 32
 
@@ -35,3 +38,37 @@ def test_settings_refuse_bad_limits(name, value):
 
 def test_sample_key_is_long_enough():
     assert len(SAMPLE_KEY) >= 32
+
+
+@pytest.fixture
+def client(tmp_path):
+    settings = load_settings({"API_KEYS": KEY, "DATA_DIR": str(tmp_path), "MAX_UPLOAD_BYTES": "20000", "MAX_ALERTS": "40"})
+    return TestClient(create_app(settings), raise_server_exceptions=False)
+
+
+def test_health_needs_no_key(client):
+    r = client.get("/health")
+    assert (r.status_code, r.json()) == (200, {"status": "ok"})
+
+
+def test_unknown_route_and_wrong_method_use_the_common_error_format_without_a_key(client):
+    r = client.get("/nope")
+    assert r.status_code == 404 and r.json()["error"] == "not_found" and set(r.json()) == {"error", "detail"}
+    r = client.delete("/health")
+    assert r.status_code == 405 and r.json()["error"] == "method_not_allowed" and set(r.json()) == {"error", "detail"}
+
+
+def test_api_docs_are_not_exposed(client):
+    assert client.get("/docs").status_code == 404 and client.get("/openapi.json").status_code == 404
+
+
+def test_sample_key_logs_a_warning_without_the_key(caplog):
+    with caplog.at_level(logging.WARNING):
+        create_app(load_settings({"API_KEYS": SAMPLE_KEY}))
+    assert "sample" in caplog.text.lower() and SAMPLE_KEY not in caplog.text
+
+
+def test_real_key_logs_no_warning(caplog):
+    with caplog.at_level(logging.WARNING):
+        create_app(load_settings({"API_KEYS": KEY}))
+    assert caplog.text == ""
