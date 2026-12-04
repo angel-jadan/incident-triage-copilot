@@ -24,5 +24,6 @@ Python 3.13, solo stdlib; pytest como única dependencia (`.venv` en la raíz).
 
 ## Convenciones
 - Commits tipo Conventional Commits. Rama de trabajo propia, nunca commitear directo a `main`.
+- Commits pequeños: uno por cada cambio concreto (una regla, un fix, un doc), cada uno con su test cuando aplique. Nunca mezclar varios cambios en un commit.
 - Decisiones de agrupación y severidad documentadas en SPEC.md.
 - Actualizar este archivo conforme se aprenda algo del proyecto.
