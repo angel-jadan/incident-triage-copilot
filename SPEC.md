@@ -51,7 +51,7 @@ All windows are measured from the incident's last alert (**ASSUMPTION**), and al
 - Given the 12 auth-svc events, then 1 incident with `flapping=true` and severity >= SEV3.
 - Given 1 alert and 1 closure, then `flapping=false`.
 
-**4.6 Degraded.** With `service` or `host` = `unknown` nothing is deduplicated or grouped: it opens its own incident. Given two distinct empty lines, then 2 incidents.
+**4.6 Degraded.** With `service` or `host` = `unknown` nothing is deduplicated or grouped: it opens its own incident. Given two distinct empty lines, then 2 incidents. Blank lines inside the file are ingested as degraded alerts; trailing blank lines are file padding and are ignored. Invalid UTF-8 bytes and absurdly nested JSON also yield degraded alerts and never abort the run.
 
 ## 5. Interfaces
 CLI only (`python -m triage`). The HTTP API and live mode are out of scope for this delivery (stretch).
