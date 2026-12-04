@@ -69,6 +69,53 @@ SEV3 incident INC-013 (stale): 14 alerts on 1 hosts in cdn-edge between 06:30 an
 | `0` | Success (including an empty file: `0 incidents`). |
 | `2` | Usage or input error: unreadable file, unknown incident id, or an invalid option value such as `--severity SEV9`. The message goes to stderr. |
 
+## HTTP API (Docker)
+> Status: the contract is fixed in [SPEC.md](SPEC.md) section 5 and is being implemented on branch `feat/api`; remove this note when it ships.
+
+The API receives an `alerts.jsonl`, validates it, and answers queries about the incidents it forms, with the same engine as the CLI.
+
+### Run
+```
+cp .env.example .env
+docker compose up --build
+```
+- `api`: `http://127.0.0.1:8000` (published only on localhost). `purge`: deletes sessions older than 24 h, every hour.
+- The CLI in Docker: `docker compose run --rm cli list /app/alerts.jsonl`.
+- `.env` holds `API_KEYS` (comma-separated, each at least 32 characters; the service refuses to start otherwise), `MAX_UPLOAD_BYTES` (default 5 MiB) and `MAX_ALERTS` (default 10000).
+- **Demo key.** `.env.example` ships a public key that only makes sense locally. Replace it in any other environment:
+```
+demo-key-local-only-0123456789abcdef
+```
+
+### Use
+Every call except `GET /health` sends the key in `X-API-Key`. Upload a file (the raw body, not a form):
+```
+$ curl -s -X POST http://127.0.0.1:8000/alerts \
+    -H "X-API-Key: demo-key-local-only-0123456789abcdef" \
+    -H "Content-Type: application/x-ndjson" \
+    --data-binary @alerts.jsonl
+{"alerts_read":350,"degraded":0,"incidents":87,"duplicates_collapsed":241,"problems_total":0,"problems":[]}
+```
+
+| Endpoint | Returns |
+|---|---|
+| `POST /alerts` | The report above. Lines outside the schema are accepted as `degraded`; `problems` lists up to 50 of them as `{"line", "reason"}`. |
+| `GET /incidents?severity=&service=&status=` | `{"count", "incidents": [...]}`, filtered like CLI `list` (`severity` case-insensitive, `status` is `open`, `resolved` or `stale`). |
+| `GET /incidents/counts` | `{"total", "by_severity", "by_status"}`; every severity and status is always present, even with 0. |
+| `GET /incidents/{id}` | The incident with `severity_reason`, `summary` and its `alerts`, like CLI `show`. |
+| `GET /health` | Liveness; no key needed. |
+
+```
+curl -s -H "X-API-Key: demo-key-local-only-0123456789abcdef" "http://127.0.0.1:8000/incidents?severity=sev1"
+```
+
+### Rules
+- **One file per key.** A new upload replaces the previous one, and the session lasts 24 h from the last upload; after that every query answers `404 no_session`. No history and no pagination (deliberate; see SPEC 5.3).
+- **Rejected uploads** leave the previous file untouched: `401` (bad key), `415` (media type), `413` (over `MAX_UPLOAD_BYTES` or `MAX_ALERTS`), `400` (empty body) and `422 not_jsonl` (a NUL byte, or no line is a JSON object, as in a CSV).
+- **Errors** always look like `{"error": "<code>", "detail": "<text>"}`; the codes are listed in SPEC 5.2.
+- Incident ids (`INC-nnn`) belong to one upload: after a new upload the same id can name another incident.
+- TLS and rate limiting are left to the platform in front of the service.
+
 ## Input format
 One JSON object per line:
 ```json
