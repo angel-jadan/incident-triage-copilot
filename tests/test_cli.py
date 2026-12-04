@@ -101,3 +101,15 @@ def test_invalid_utf8_line_is_ingested_as_degraded(tmp_path, capsys):
     f.write_bytes(json.dumps(row(0, "web", "h1", "c", "high", "ok")).encode() + b"\n\xff\xfe broken\n")
     assert main(["ingest", str(f)]) == 0
     assert "2 alerts read, 1 degraded" in capsys.readouterr().out
+
+
+def test_counts_use_singular_for_one_and_plural_otherwise(tmp_path, capsys):
+    one = write(tmp_path, [row(0, "web", "h1", "c", "high", "boom")])
+    assert main(["ingest", one]) == 0
+    assert capsys.readouterr().out.strip() == "1 alert read, 0 degraded, 1 incident (0 duplicates collapsed)"
+    assert main(["list", one]) == 0
+    out = capsys.readouterr().out
+    assert "(1 alert)" in out and "1 incident" in out and "1 incidents" not in out
+    two = write(tmp_path, [row(0, "web", "h1", "c", "high", "disk 91%"), row(1, "web", "h1", "c", "high", "disk 95%")])
+    assert main(["ingest", two]) == 0
+    assert capsys.readouterr().out.strip() == "2 alerts read, 0 degraded, 1 incident (1 duplicate collapsed)"

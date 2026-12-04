@@ -57,7 +57,7 @@ Each line is `ID  SEVERITY  STATUS  SERVICES  (N alerts)`, with `FLAPPING` appen
 Prints one incident: a plain-English summary you can paste into a channel (severity, status, alert and host counts, services, time window, checks and the reason for the severity), followed by every alert of the incident in time order.
 ```
 $ python -m triage show alerts.jsonl INC-013
-SEV3 incident INC-013 (stale): 14 alerts on 1 hosts in cdn-edge between 06:30 and 07:35 UTC (65 min). Checks: cache_hit_ratio. Why SEV3: warnings sustained for 65 min across 14 alerts.
+SEV3 incident INC-013 (stale): 14 alerts on 1 host in cdn-edge between 06:30 and 07:35 UTC (65 min). Checks: cache_hit_ratio. Why SEV3: warnings sustained for 65 min across 14 alerts.
   2026-12-01 06:30:48 warning  cdn-edge edge-lax-07 cache_hit_ratio: Cache hit ratio 54.2% below threshold 60%
   ...
 ```

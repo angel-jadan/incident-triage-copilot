@@ -2,6 +2,7 @@ import re
 from collections.abc import Callable
 
 from .models import Incident
+from .text import plural
 
 _INT = re.compile(r"\d+")
 _FORBIDDEN = re.compile(r"https?:|www\.|\]\(|`|<|>", re.I)
@@ -14,8 +15,8 @@ def template_summary(incident: Incident) -> str:
     flap = ", flapping" if incident.flapping else ""
     checks = sorted({a.check for a in incident.alerts})
     shown = ", ".join(checks[:5]) + (f" and {len(checks) - 5} more" if len(checks) > 5 else "")
-    return (f"{incident.severity} incident {incident.id} ({incident.status}{flap}): {incident.alert_count} alerts on "
-            f"{len(incident.hosts)} hosts in {', '.join(incident.services)} between {incident.first_seen:%H:%M} and "
+    return (f"{incident.severity} incident {incident.id} ({incident.status}{flap}): {plural(incident.alert_count, 'alert')} on "
+            f"{plural(len(incident.hosts), 'host')} in {', '.join(incident.services)} between {incident.first_seen:%H:%M} and "
             f"{incident.last_seen:%H:%M} UTC ({minutes} min). Checks: {shown}. Why {incident.severity}: {incident.severity_reason}.")
 
 
