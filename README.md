@@ -1,0 +1,26 @@
+# Incident Triage Copilot
+
+Convierte un stream de alertas (`alerts.jsonl`) en incidentes deduplicados, agrupados y con severidad SEV1-SEV4 y razón. Python 3.13, solo biblioteca estándar (pytest para tests). Las reglas completas están en [SPEC.md](SPEC.md) y el plan en [PLAN.md](PLAN.md).
+
+## Instalar
+```
+python -m venv .venv && .venv/Scripts/python -m pip install -r requirements-dev.txt
+```
+(En Linux/macOS: `.venv/bin/python`.)
+
+## Correr
+```
+.venv/Scripts/python -m triage list alerts.jsonl
+```
+Otros comandos: `ingest FILE` (conteos), `list FILE --severity SEV1 --service payments-api --status open`, `show FILE INC-030` (alertas, razón y resumen).
+
+## Tests
+```
+.venv/Scripts/python -m pytest
+```
+
+## Datos
+`alerts.jsonl` (350 alertas sintéticas) y `alerts_malformed.jsonl` (13 líneas fuera de esquema, que se ingresan como `degraded`). Se regeneran con `python scripts/gen_alerts.py`.
+
+## Reglas en una línea
+Dedup por (service, host, check) con mensaje normalizado; agrupación por servicio+check (high/critical, 10 min), host (15 min) y cascada de dependencias (10 min); severidad por reglas fijas, nunca por un LLM; cierre por severidad `ok`/`resolved` o texto de recuperación; flapping con 4 transiciones en 30 min. `message` es input no confiable.
