@@ -103,3 +103,9 @@ def test_message_closure_only_applies_to_info_alerts():
         assert not is_closure(alert(severity=sev, message="backup completed with errors")), sev
         assert not is_closure(alert(severity=sev, message="recovered")), sev
     assert is_closure(alert(severity="info", message="recovered"))
+
+
+def test_info_closure_with_error_words_is_not_a_closure():
+    for msg in ("Recovery completed with errors", "failover completed but replica failed", "Resolved: failure persists"):
+        assert not is_closure(alert(severity="info", message=msg)), msg
+    assert is_closure(alert(severity="info", message="Failover completed, new primary up"))

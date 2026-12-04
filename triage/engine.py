@@ -15,7 +15,7 @@ DEPENDENCIES = {
 }
 _NUMBER = re.compile(r"\d+(?:\.\d+)?")
 _CLOSURE = re.compile(r"\b(recovered|succeeded|completed|promoted|resolved)\b", re.I)
-_NEGATION = re.compile(r"\b(not|no|never|unable|cannot)\b|n't\b", re.I)  # 'not recovered' is not a closure
+_NEGATION = re.compile(r"\b(not|no|never|unable|cannot|errors?|fail(?:ed|ure|ures|s)?)\b|n't\b", re.I)  # 'not recovered' is not a closure
 FLAP_TRANSITIONS, FLAP_WINDOW = 4, timedelta(minutes=30)
 
 
