@@ -103,7 +103,9 @@ def build_incidents(alerts: list[Alert]) -> list[Incident]:
                 incidents.remove(other)
         target.alerts.append(a)
     incidents.sort(key=lambda i: i.first_seen)
-    now = max((a.timestamp for a in alerts), default=None)
+    # stale is measured against the latest real timestamp, never the ingestion time of a synthetic one
+    real = [a.timestamp for a in alerts if not a.ts_synthetic]
+    now = max(real or [a.timestamp for a in alerts], default=None)
     for n, inc in enumerate(incidents, 1):
         inc.id = f"INC-{n:03d}"
         inc.flapping = _is_flapping(inc)

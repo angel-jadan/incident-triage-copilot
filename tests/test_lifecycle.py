@@ -69,3 +69,20 @@ def test_flapping_low_severity_raised_to_sev3():
 def test_one_alert_one_closure_not_flapping():
     inc = build_incidents([alert(0, severity="high"), alert(3, severity="info", message="recovered")])[0]
     assert not inc.flapping
+
+
+def test_synthetic_timestamp_does_not_make_every_incident_stale():
+    from datetime import datetime, timezone
+    from triage.ingest import parse_line
+    future = datetime(2030, 1, 1, tzinfo=timezone.utc)
+    no_ts = parse_line('{"service":"b","host":"h","check":"c","severity":"high","message":"no ts"}', 99, future)
+    inc = build_incidents([alert(0, "a", "h1", "c1", "high"), no_ts])
+    assert inc[0].services == ["a"] and inc[0].status == "open"
+
+
+def test_all_synthetic_timestamps_still_computes_status():
+    from datetime import datetime, timezone
+    from triage.ingest import parse_line
+    now = datetime(2030, 1, 1, tzinfo=timezone.utc)
+    inc = build_incidents([parse_line("not json", 0, now)])
+    assert inc[0].status == "open"
