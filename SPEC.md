@@ -72,6 +72,7 @@ Incidents are never stored: every query rebuilds them from the session's file wi
 | `API_KEYS` | none, required | Valid keys, comma-separated, provisioned by the platform. |
 | `MAX_UPLOAD_BYTES` | 5 MiB | Largest accepted body. |
 | `MAX_ALERTS` | 10000 | Most alerts accepted in one file: the lines left after trailing blank lines are removed (blank lines inside the file count). |
+| `ENABLE_DOCS` | off | Only the value `1` serves `GET /docs` (Swagger UI) and `GET /openapi.json`. They show the API schema without a key, so they are off by default and answer `404 not_found`; the data endpoints still need the key. ReDoc is never served. |
 | `DATA_DIR` | `/data` | Where session files live. |
 
 **Authentication.** The four data endpoints need the header `X-API-Key`; `GET /health` does not. Unknown routes and wrong methods answer `404 not_found` / `405 method_not_allowed` without looking at the key; a trailing slash (`/incidents/`) is an unknown route, never a redirect.
