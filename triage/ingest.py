@@ -1,0 +1,58 @@
+import json
+import unicodedata
+from datetime import datetime, timezone
+
+from .models import Alert
+
+SEVERITIES = {"critical", "high", "warning", "info"}
+FIELDS = ("timestamp", "service", "host", "check", "severity", "message")
+MAX_MESSAGE = 200
+
+
+def _clean(text: str) -> str:
+    text = "".join(c for c in text if unicodedata.category(c) != "Cc")
+    return text[:MAX_MESSAGE]
+
+
+def _parse_time(value) -> datetime | None:
+    try:
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            return datetime.fromtimestamp(value, timezone.utc)
+        t = datetime.fromisoformat(value)
+        return t.astimezone(timezone.utc) if t.tzinfo else t.replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError, OverflowError, OSError):
+        return None
+
+
+def parse_line(line: str, seq: int, ingest_time: datetime) -> Alert:
+    raw = line.rstrip("\n")
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        data = None
+    if not isinstance(data, dict):
+        return Alert(ingest_time, "unknown", "unknown", "unknown", "warning", _clean(raw), True, raw, seq)
+
+    degraded = set(data) - set(FIELDS) != set()  # campos extra
+    text = {}
+    for f in FIELDS[1:]:
+        v = data.get(f)
+        if isinstance(v, str) and v.strip():
+            text[f] = v.strip()
+        else:
+            text[f], degraded = "unknown", True
+    ts = _parse_time(data.get("timestamp"))
+    if ts is None or not isinstance(data.get("timestamp"), str):
+        degraded = True  # epoch numérico se convierte pero queda degradado
+        ts = ts or ingest_time
+    severity = text["severity"].lower()
+    if severity not in SEVERITIES:
+        severity, degraded = "warning", True
+    return Alert(ts, text["service"].lower(), text["host"].lower(), text["check"].lower(), severity,
+                 _clean(text["message"]) if text["message"] != "unknown" else "unknown", degraded, raw, seq)
+
+
+def load_alerts(path: str, ingest_time: datetime | None = None) -> list[Alert]:
+    ingest_time = ingest_time or datetime.now(timezone.utc)
+    with open(path, encoding="utf-8") as f:
+        return [parse_line(l, i, ingest_time) for i, l in enumerate(f) if l.strip()]
