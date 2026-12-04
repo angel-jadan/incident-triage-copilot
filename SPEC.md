@@ -54,7 +54,7 @@ Todas las ventanas cuentan desde la última alerta del incidente (**SUPUESTO**),
 **4.6 Degradadas.** Con `service` o `host` = `unknown` no se deduplica ni agrupa: abre su propio incidente. Dado dos líneas vacías distintas, entonces 2 incidentes.
 
 ## 5. Interfaces
-CLI y API HTTP equivalente (el stack se decide en el plan):
+Solo CLI (`python -m triage`). La API HTTP y el modo live quedan fuera de esta entrega (stretch).
 - `ingest <archivo>`: alertas leídas, degradadas e incidentes creados.
 - `list [--severity SEV1..4] [--service X] [--status S]`: incluye resueltos.
 - `show <id>`: incidente completo con alertas, razón y resumen.
