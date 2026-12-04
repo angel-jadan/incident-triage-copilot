@@ -201,3 +201,11 @@ def test_read_alerts_parses_an_open_file_like_load_alerts():
     from triage.ingest import read_alerts
     alerts = read_alerts(io.StringIO(line() + "\n\nnot json\n\n\n"), NOW)
     assert [a.reasons for a in alerts] == [(), ("blank_line",), ("invalid_json",)]
+
+
+def test_lone_surrogates_are_stripped_so_every_field_can_be_encoded():
+    a = parse_line('{"timestamp": "2026-12-01T09:00:00Z", "service": "s\ud800vc", "host": "h", "check": "c", '
+                   '"severity": "high", "message": "a\udfffb"}', 0, NOW)
+    assert (a.service, a.message) == ("svc", "ab")
+    (a.service + a.message).encode("utf-8")
+    assert parse_line("not json \udc80", 0, NOW).message == "not json "

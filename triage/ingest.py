@@ -10,7 +10,8 @@ MAX_MESSAGE = 200
 
 
 def _clean(text: str) -> str:
-    text = "".join(c for c in text if unicodedata.category(c) != "Cc")
+    # Cc: control characters. Cs: lone surrogates, which JSON allows but UTF-8 output cannot encode.
+    text = "".join(c for c in text if unicodedata.category(c) not in ("Cc", "Cs"))
     return text[:MAX_MESSAGE]
 
 

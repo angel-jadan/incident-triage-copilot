@@ -325,3 +325,10 @@ def test_unexpected_failure_is_500_without_a_traceback(loaded, monkeypatch):
 def test_sample_key_matches_env_example():
     lines = open(".env.example", encoding="utf-8").read().splitlines()
     assert f"API_KEYS={SAMPLE_KEY}" in lines
+
+
+def test_lone_surrogate_in_an_alert_does_not_break_queries(client):
+    body = GOOD.replace(b"boom", b"a\ud800b").replace(b'"svc"', b'"s\udc00vc"')
+    assert upload(client, body).status_code == 200
+    assert client.get("/incidents", headers=AUTH).json()["incidents"][0]["services"] == ["svc"]
+    assert client.get("/incidents/INC-001", headers=AUTH).json()["alerts"][0]["message"] == "ab"
