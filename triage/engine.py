@@ -2,6 +2,7 @@ import re
 from datetime import timedelta
 
 from .models import Alert, Incident
+from .severity import classify
 
 STALE = timedelta(minutes=60)
 WINDOW_A = timedelta(minutes=10)  # mismo servicio y check, hosts distintos
@@ -62,4 +63,5 @@ def build_incidents(alerts: list[Alert]) -> list[Incident]:
     incidents.sort(key=lambda i: i.first_seen)
     for n, inc in enumerate(incidents, 1):
         inc.id = f"INC-{n:03d}"
+        inc.severity, inc.severity_reason = classify(inc)
     return incidents
