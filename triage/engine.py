@@ -31,7 +31,8 @@ def is_closure(a: Alert) -> bool:
 
 
 def _order(a: Alert) -> tuple:
-    return (a.timestamp, a.seq)
+    """Total order of alerts: time first, then content, so no result depends on input line order (seq is last)."""
+    return (a.timestamp, a.service, a.host, a.check, a.severity, a.message, a.seq)
 
 
 def _root_tuple(inc: Incident) -> tuple:
@@ -137,8 +138,7 @@ def _related(a: Alert, o: _Open) -> bool:
 def build_incidents(alerts: list[Alert]) -> list[Incident]:
     opens: list[_Open] = []  # every incident ever started, in creation order
     index: dict[str, dict[int, _Open]] = {}  # service -> incidents that contain it and can still grow
-    # ties on timestamp are broken by content, so ids never depend on input line order; seq is the last resort
-    for a in sorted(alerts, key=lambda a: (a.timestamp, a.service, a.host, a.check, a.severity, a.message, a.seq)):
+    for a in sorted(alerts, key=_order):
         if a.degraded and "unknown" in (a.service, a.host):
             lone = _Open(len(opens))  # SPEC 4.6: never deduplicated or grouped, so never indexed
             lone.inc.alerts.append(a)

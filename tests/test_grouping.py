@@ -103,3 +103,23 @@ def test_grouping_scales_to_tens_of_thousands_of_alerts():
     incidents = build_incidents(alerts)
     assert sum(i.alert_count for i in incidents) == n
     assert time.perf_counter() - start < 5
+
+
+def test_full_result_is_independent_of_line_order_on_random_sets_with_equal_timestamps():
+    import random
+    from dataclasses import replace
+    rng = random.Random(11)
+    services = ["rds-orders-prod", "payments-api", "checkout-web", "node"]
+    messages = ["boom", "recovered", "Failover completed", "disk 91%"]
+
+    def content_signature(alerts):
+        return sorted((i.severity, i.status, i.flapping, tuple(sorted((a.service, a.host, a.check, a.severity, a.message, a.timestamp) for a in i.alerts)))
+                      for i in build_incidents(alerts))
+
+    for _ in range(300):
+        base = [alert(rng.randint(0, 6), rng.choice(services), f"h{rng.randint(1, 2)}", rng.choice(["c1", "c2"]),
+                      rng.choice(["info", "warning", "high", "critical"]), rng.choice(messages)) for _ in range(rng.randint(2, 14))]
+        shuffled = base[:]
+        rng.shuffle(shuffled)
+        reseq = [replace(a, seq=n) for n, a in enumerate(shuffled)]
+        assert content_signature(base) == content_signature(reseq)

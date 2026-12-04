@@ -109,3 +109,17 @@ def test_info_closure_with_error_words_is_not_a_closure():
     for msg in ("Recovery completed with errors", "failover completed but replica failed", "Resolved: failure persists"):
         assert not is_closure(alert(severity="info", message=msg)), msg
     assert is_closure(alert(severity="info", message="Failover completed, new primary up"))
+
+
+def test_status_and_flapping_do_not_depend_on_input_line_order_for_equal_timestamps():
+    from datetime import datetime, timezone
+    from triage.ingest import parse_line
+    now = datetime(2030, 1, 1, tzinfo=timezone.utc)
+    rows = ['{"timestamp":"2026-12-01T08:00:00Z","service":"rds","host":"db","check":"fo","severity":"critical","message":"Failover initiated"}',
+            '{"timestamp":"2026-12-01T08:00:00Z","service":"rds","host":"db","check":"fo","severity":"info","message":"Failover completed"}']
+
+    def state(order):
+        incs = build_incidents([parse_line(rows[i], seq, now) for seq, i in enumerate(order)])
+        return [(i.status, i.flapping, i.severity) for i in incs]
+
+    assert state([0, 1]) == state([1, 0]) == [("resolved", False, "SEV2")]
