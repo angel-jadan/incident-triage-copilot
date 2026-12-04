@@ -93,3 +93,13 @@ def test_ids_do_not_depend_on_input_line_order_for_equal_timestamps():
         return {i.services[0]: i.id for i in build_incidents(alerts)}
 
     assert ids_by_service([0, 1, 2, 3, 4]) == ids_by_service([4, 3, 2, 1, 0]) == ids_by_service([2, 0, 4, 1, 3])
+
+
+def test_grouping_scales_to_tens_of_thousands_of_alerts():
+    import time
+    n = 20000
+    alerts = [alert(i * 0.02, f"svc{i % 40}", f"host{i}", "cpu", "high" if i % 7 == 0 else "warning") for i in range(n)]
+    start = time.perf_counter()
+    incidents = build_incidents(alerts)
+    assert sum(i.alert_count for i in incidents) == n
+    assert time.perf_counter() - start < 5
