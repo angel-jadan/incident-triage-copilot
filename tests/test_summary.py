@@ -11,7 +11,7 @@ def incident(message="boom"):
 
 def test_template_contains_severity_services_count_window_reason():
     t = template_summary(incident())
-    for part in ("SEV1", "payments-api", "rds-orders-prod", "3 alertas", "2 hosts", "25 min", "3 critical en 2 hosts de 2 servicios"):
+    for part in ("SEV1", "payments-api", "rds-orders-prod", "3 alertas", "2 hosts", "25 min", "3 critical alerts across 2 hosts and 2 services"):
         assert part in t, part
 
 

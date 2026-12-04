@@ -10,7 +10,7 @@ def dataset():
 
 def test_rds_incident_is_sev1_and_reason_cites_4_services():
     inc = next(i for i in dataset() if "rds-orders-prod" in i.services)
-    assert inc.severity == "SEV1" and "4 servicios" in inc.severity_reason
+    assert inc.severity == "SEV1" and "4 services" in inc.severity_reason
 
 
 def test_search_memory_critical_single_pod_is_sev2():

@@ -2,7 +2,7 @@ from .models import Incident
 
 
 def classify(incident: Incident) -> tuple[str, str]:
-    """SEV1-4 por reglas fijas (SPEC 4.3); la primera que cumple gana. Devuelve (severidad, razón)."""
+    """SEV1-4 por reglas fijas (SPEC 4.3); la primera que cumple gana. Devuelve (severidad, razón en inglés)."""
     alerts = incident.alerts
     n_hosts, n_services = len(incident.hosts), len(incident.services)
     critical = [a for a in alerts if a.severity == "critical"]
@@ -10,15 +10,15 @@ def classify(incident: Incident) -> tuple[str, str]:
     minutes = (incident.last_seen - incident.first_seen).total_seconds() / 60
 
     if critical and (n_hosts >= 3 or n_services >= 2):
-        return "SEV1", f"{len(critical)} critical en {n_hosts} hosts de {n_services} servicios"
+        return "SEV1", f"{len(critical)} critical alerts across {n_hosts} hosts and {n_services} services"
     if critical:
-        return "SEV2", f"{len(critical)} critical en 1 host de 1 servicio"
+        return "SEV2", f"{len(critical)} critical alerts on 1 host of 1 service"
     if len(high_hosts) >= 2:
-        return "SEV2", f"high en {len(high_hosts)} hosts"
+        return "SEV2", f"high alerts on {len(high_hosts)} hosts"
     if high_hosts:
-        return "SEV3", "high en 1 host"
+        return "SEV3", "high alerts on 1 host"
     if incident.max_severity == "warning" and minutes > 30 and len(alerts) >= 3:
-        return "SEV3", f"warning sostenida {minutes:.0f} min con {len(alerts)} alertas"
+        return "SEV3", f"warnings sustained for {minutes:.0f} min across {len(alerts)} alerts"
     if incident.flapping:
-        return "SEV3", "flapping (4 o más transiciones alerta/cierre en 30 min)"
-    return "SEV4", f"solo {incident.max_severity} ({len(alerts)} alertas, {minutes:.0f} min)"
+        return "SEV3", "flapping: 4 or more alert/closure transitions within 30 min"
+    return "SEV4", f"only {incident.max_severity} alerts ({len(alerts)} alerts, {minutes:.0f} min)"
