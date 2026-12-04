@@ -54,3 +54,14 @@ def test_noise_never_exceeds_sev4():
 
 def test_actionable_incidents_under_20():
     assert sum(i.severity != "SEV4" for i in dataset()) < 20
+
+
+def test_sev2_critical_reason_cites_real_host_and_service_counts():
+    inc = build_incidents([alert(0, "s", "h1", "c1", "critical"), alert(1, "s", "h2", "c1", "critical")])[0]
+    sev, reason = classify(inc)
+    assert sev == "SEV2" and "2 hosts of 1 service" in reason
+
+
+def test_sev2_critical_single_host_reason_stays_singular():
+    sev, reason = classify(build_incidents([alert(0, "s", "h1", "c1", "critical")])[0])
+    assert sev == "SEV2" and "1 host of 1 service" in reason

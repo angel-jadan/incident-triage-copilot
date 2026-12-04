@@ -12,7 +12,7 @@ def classify(incident: Incident) -> tuple[str, str]:
     if critical and (n_hosts >= 3 or n_services >= 2):
         return "SEV1", f"{len(critical)} critical alerts across {n_hosts} hosts and {n_services} services"
     if critical:
-        return "SEV2", f"{len(critical)} critical alerts on 1 host of 1 service"
+        return "SEV2", f"{len(critical)} critical alerts on {n_hosts} host{'s' if n_hosts != 1 else ''} of {n_services} service{'s' if n_services != 1 else ''}"
     if len(high_hosts) >= 2:
         return "SEV2", f"high alerts on {len(high_hosts)} hosts"
     if high_hosts:
