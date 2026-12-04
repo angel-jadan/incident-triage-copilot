@@ -17,9 +17,10 @@ Sin autenticación, persistencia entre ejecuciones, notificaciones ni aprendizaj
 ## 4. Reglas
 Todas las ventanas cuentan desde la última alerta del incidente (**SUPUESTO**), y se procesa por `timestamp` sin importar el orden de entrada.
 
-**4.1 Dedup.** Mismas (service, host, check) y mensaje con cada número -> `#`, a menos de **30 min** de la anterior: repetición. Se guarda `alert_count`, `first_seen`, `last_seen` y la severidad máxima. *Por qué:* el re-notificador repite cada 4-7 min; 30 min es 4x el margen.
+**4.1 Dedup.** Alertas con las mismas (service, host, check) pertenecen al mismo incidente mientras pasen menos de **60 min** entre una y la siguiente (la misma ventana de `stale`, 4.4). El mensaje con cada número -> `#` solo sirve para contar duplicados colapsados. Se guarda `alert_count`, `first_seen`, `last_seen` y la severidad máxima. *Por qué:* el re-notificador repite cada 4-7 min; el mensaje no puede ser parte de la clave porque un cierre ("Failover completed") debe caer en el incidente de su apertura.
 - Dado 14 alertas de cdn-edge/edge-lax-07/cache_hit_ratio, entonces 1 incidente con `alert_count`=14.
-- Dado dos alertas iguales separadas por 31 min, entonces son dos ocurrencias del mismo incidente.
+- Dado dos alertas iguales separadas por 31 min, entonces 1 incidente con `alert_count`=2; separadas por 61 min, entonces 2 incidentes.
+- Dado dos mensajes que solo difieren en números, entonces cuentan como 1 duplicado colapsado.
 
 **4.2 Agrupación.** Una alerta se une a un incidente abierto si cumple una regla; si cumple con dos incidentes, se fusionan (queda el id más antiguo).
 - **(a)** Mismo servicio y check, hosts distintos, 10 min. Solo `high`/`critical`, para que `node` (70 alertas, 61 hosts) no forme un incidente basura. **SUPUESTO.**
@@ -41,7 +42,7 @@ Todas las ventanas cuentan desde la última alerta del incidente (**SUPUESTO**),
 - Dado 14 `warning` de cdn-edge durante 65 min, entonces SEV3; dadas 2 `warning` separadas por 50 min, SEV4.
 - Dado el mismo input dos veces, entonces severidad y razón idénticas.
 
-**4.4 Cierre y estado.** Cierre = severidad `ok`/`resolved` o `message` con `recovered|succeeded|completed|promoted|resolved`. La causa raíz es la tupla de la primera alerta (o el servicio origen del mapa). El incidente pasa a `resolved` solo si la causa raíz se cierra y no llegó otra alerta que no sea cierre después; el cierre nunca baja la severidad. Sin alertas 60 min -> `stale`. Una alerta nueva dentro de 60 min de un `resolved` lo reabre; después abre uno nuevo. *Por qué:* 60 min es 2x la dedup, y un "recovered" en el texto es falsificable.
+**4.4 Cierre y estado.** Cierre = severidad `ok`/`resolved` o `message` con `recovered|succeeded|completed|promoted|resolved`. La causa raíz es la tupla de la primera alerta (o el servicio origen del mapa). El incidente pasa a `resolved` solo si la causa raíz se cierra y no llegó otra alerta que no sea cierre después; el cierre nunca baja la severidad. Sin alertas 60 min -> `stale`. Una alerta nueva dentro de 60 min de un `resolved` lo reabre; después abre uno nuevo. *Por qué:* 60 min evita partir problemas lentos (fuga de memoria con alertas cada 7 min), y un "recovered" en el texto es falsificable.
 - Dado `db_failover` critical y luego "Failover completed", entonces `resolved` y SEV1 (aparece en `list --severity SEV1`).
 - Dado ese cierre seguido de un `critical` de payments, entonces sigue `open`.
 - Dado "recovered" en una alerta sin tupla abierta, entonces abre su propio incidente.
