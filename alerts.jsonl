@@ -1,0 +1,350 @@
+{"timestamp": "2026-12-01T06:01:15Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 2145ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T06:04:02Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 608/min"}
+{"timestamp": "2026-12-01T06:05:57Z", "service": "node", "host": "ip-10-0-1-18.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 87%"}
+{"timestamp": "2026-12-01T06:07:19Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 618/min"}
+{"timestamp": "2026-12-01T06:08:50Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 1091"}
+{"timestamp": "2026-12-01T06:14:56Z", "service": "node", "host": "ip-10-0-3-46.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 85% for 10m"}
+{"timestamp": "2026-12-01T06:15:45Z", "service": "ingress-nginx", "host": "ingress-nginx-controller-0", "check": "tls_expiry", "severity": "warning", "message": "TLS cert api.example.com expires in 14 days"}
+{"timestamp": "2026-12-01T06:16:03Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 3508ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T06:16:48Z", "service": "metrics", "host": "prometheus-0", "check": "scrape_slow", "severity": "info", "message": "Scrape of node-exporter took 5.8s"}
+{"timestamp": "2026-12-01T06:17:04Z", "service": "node", "host": "ip-10-0-2-27.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 89% for 10m"}
+{"timestamp": "2026-12-01T06:20:06Z", "service": "node", "host": "ip-10-0-4-36.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 91%"}
+{"timestamp": "2026-12-01T06:20:28Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 2378"}
+{"timestamp": "2026-12-01T06:20:29Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 3706/min"}
+{"timestamp": "2026-12-01T06:20:45Z", "service": "search-svc", "host": "search-svc-6b8d9c7f4-qp5lm", "check": "memory_usage", "severity": "warning", "message": "Container memory 62% of 2Gi limit"}
+{"timestamp": "2026-12-01T06:22:45Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 3711ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T06:24:47Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 2885ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T06:25:00Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 578ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T06:26:08Z", "service": "batch-jobs", "host": "airflow-worker-3", "check": "dag_duration", "severity": "info", "message": "DAG nightly_export took 14m (p95 11m)"}
+{"timestamp": "2026-12-01T06:27:20Z", "service": "search-svc", "host": "search-svc-6b8d9c7f4-qp5lm", "check": "memory_usage", "severity": "warning", "message": "Container memory 64% of 2Gi limit"}
+{"timestamp": "2026-12-01T06:28:05Z", "service": "metrics", "host": "prometheus-0", "check": "scrape_slow", "severity": "info", "message": "Scrape of node-exporter took 5.8s"}
+{"timestamp": "2026-12-01T06:29:01Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 3865ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T06:29:19Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 917"}
+{"timestamp": "2026-12-01T06:29:39Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 463ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T06:30:13Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 3018"}
+{"timestamp": "2026-12-01T06:30:18Z", "service": "node", "host": "ip-10-0-3-55.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 85%"}
+{"timestamp": "2026-12-01T06:30:48Z", "service": "cdn-edge", "host": "edge-lax-07", "check": "cache_hit_ratio", "severity": "warning", "message": "Cache hit ratio 54.2% below threshold 60%"}
+{"timestamp": "2026-12-01T06:33:10Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 2034/min"}
+{"timestamp": "2026-12-01T06:33:11Z", "service": "metrics", "host": "prometheus-0", "check": "scrape_slow", "severity": "info", "message": "Scrape of node-exporter took 5.8s"}
+{"timestamp": "2026-12-01T06:33:35Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 3061"}
+{"timestamp": "2026-12-01T06:34:13Z", "service": "search-svc", "host": "search-svc-6b8d9c7f4-qp5lm", "check": "memory_usage", "severity": "warning", "message": "Container memory 66% of 2Gi limit"}
+{"timestamp": "2026-12-01T06:35:03Z", "service": "cdn-edge", "host": "edge-lax-07", "check": "cache_hit_ratio", "severity": "warning", "message": "Cache hit ratio 54.2% below threshold 60%"}
+{"timestamp": "2026-12-01T06:35:17Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 3934"}
+{"timestamp": "2026-12-01T06:37:33Z", "service": "node", "host": "ip-10-0-2-52.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 93% for 10m"}
+{"timestamp": "2026-12-01T06:39:24Z", "service": "node", "host": "ip-10-0-2-29.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 89%"}
+{"timestamp": "2026-12-01T06:40:55Z", "service": "cdn-edge", "host": "edge-lax-07", "check": "cache_hit_ratio", "severity": "warning", "message": "Cache hit ratio 54.2% below threshold 60%"}
+{"timestamp": "2026-12-01T06:41:41Z", "service": "search-svc", "host": "search-svc-6b8d9c7f4-qp5lm", "check": "memory_usage", "severity": "warning", "message": "Container memory 68% of 2Gi limit"}
+{"timestamp": "2026-12-01T06:41:47Z", "service": "metrics", "host": "prometheus-0", "check": "scrape_slow", "severity": "info", "message": "Scrape of node-exporter took 5.8s"}
+{"timestamp": "2026-12-01T06:42:01Z", "service": "node", "host": "ip-10-0-3-11.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 85%"}
+{"timestamp": "2026-12-01T06:43:15Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 2337"}
+{"timestamp": "2026-12-01T06:45:07Z", "service": "cdn-edge", "host": "edge-lax-07", "check": "cache_hit_ratio", "severity": "warning", "message": "Cache hit ratio 54.2% below threshold 60%"}
+{"timestamp": "2026-12-01T06:47:44Z", "service": "batch-jobs", "host": "airflow-worker-3", "check": "dag_duration", "severity": "info", "message": "DAG nightly_export took 14m (p95 11m)"}
+{"timestamp": "2026-12-01T06:47:44Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 3914/min"}
+{"timestamp": "2026-12-01T06:48:31Z", "service": "search-svc", "host": "search-svc-6b8d9c7f4-qp5lm", "check": "memory_usage", "severity": "warning", "message": "Container memory 70% of 2Gi limit"}
+{"timestamp": "2026-12-01T06:50:09Z", "service": "cdn-edge", "host": "edge-lax-07", "check": "cache_hit_ratio", "severity": "warning", "message": "Cache hit ratio 54.2% below threshold 60%"}
+{"timestamp": "2026-12-01T06:52:51Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 2475"}
+{"timestamp": "2026-12-01T06:53:33Z", "service": "batch-jobs", "host": "airflow-worker-3", "check": "dag_duration", "severity": "info", "message": "DAG nightly_export took 14m (p95 11m)"}
+{"timestamp": "2026-12-01T06:53:54Z", "service": "batch-jobs", "host": "airflow-worker-3", "check": "dag_duration", "severity": "info", "message": "DAG nightly_export took 14m (p95 11m)"}
+{"timestamp": "2026-12-01T06:54:15Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 553ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T06:55:25Z", "service": "search-svc", "host": "search-svc-6b8d9c7f4-qp5lm", "check": "memory_usage", "severity": "warning", "message": "Container memory 72% of 2Gi limit"}
+{"timestamp": "2026-12-01T06:55:40Z", "service": "cdn-edge", "host": "edge-lax-07", "check": "cache_hit_ratio", "severity": "warning", "message": "Cache hit ratio 54.2% below threshold 60%"}
+{"timestamp": "2026-12-01T06:56:34Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 3390ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T06:57:16Z", "service": "metrics", "host": "prometheus-0", "check": "scrape_slow", "severity": "info", "message": "Scrape of node-exporter took 5.8s"}
+{"timestamp": "2026-12-01T06:57:26Z", "service": "batch-jobs", "host": "airflow-worker-3", "check": "dag_duration", "severity": "info", "message": "DAG nightly_export took 14m (p95 11m)"}
+{"timestamp": "2026-12-01T06:57:33Z", "service": "node", "host": "ip-10-0-2-27.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 83% for 10m"}
+{"timestamp": "2026-12-01T06:59:54Z", "service": "node", "host": "ip-10-0-4-56.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 84% for 10m"}
+{"timestamp": "2026-12-01T07:00:10Z", "service": "cdn-edge", "host": "edge-lax-07", "check": "cache_hit_ratio", "severity": "warning", "message": "Cache hit ratio 54.2% below threshold 60%"}
+{"timestamp": "2026-12-01T07:00:47Z", "service": "auth-svc", "host": "auth-svc-5f6c8d7b9-hk7vd", "check": "readiness_probe", "severity": "high", "message": "Readiness probe failed: HTTP 503"}
+{"timestamp": "2026-12-01T07:02:56Z", "service": "search-svc", "host": "search-svc-6b8d9c7f4-qp5lm", "check": "memory_usage", "severity": "warning", "message": "Container memory 74% of 2Gi limit"}
+{"timestamp": "2026-12-01T07:03:29Z", "service": "node", "host": "ip-10-0-2-20.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 92% for 10m"}
+{"timestamp": "2026-12-01T07:04:07Z", "service": "auth-svc", "host": "auth-svc-5f6c8d7b9-hk7vd", "check": "readiness_probe", "severity": "info", "message": "Readiness probe succeeded"}
+{"timestamp": "2026-12-01T07:05:49Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 2697ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T07:05:50Z", "service": "cdn-edge", "host": "edge-lax-07", "check": "cache_hit_ratio", "severity": "warning", "message": "Cache hit ratio 54.2% below threshold 60%"}
+{"timestamp": "2026-12-01T07:06:07Z", "service": "batch-jobs", "host": "airflow-worker-3", "check": "dag_duration", "severity": "info", "message": "DAG nightly_export took 14m (p95 11m)"}
+{"timestamp": "2026-12-01T07:07:06Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 510/min"}
+{"timestamp": "2026-12-01T07:07:27Z", "service": "auth-svc", "host": "auth-svc-5f6c8d7b9-hk7vd", "check": "readiness_probe", "severity": "high", "message": "Readiness probe failed: HTTP 503"}
+{"timestamp": "2026-12-01T07:08:43Z", "service": "node", "host": "ip-10-0-4-36.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 93%"}
+{"timestamp": "2026-12-01T07:09:20Z", "service": "metrics", "host": "prometheus-0", "check": "scrape_slow", "severity": "info", "message": "Scrape of node-exporter took 5.8s"}
+{"timestamp": "2026-12-01T07:09:58Z", "service": "search-svc", "host": "search-svc-6b8d9c7f4-qp5lm", "check": "memory_usage", "severity": "warning", "message": "Container memory 76% of 2Gi limit"}
+{"timestamp": "2026-12-01T07:10:43Z", "service": "cdn-edge", "host": "edge-lax-07", "check": "cache_hit_ratio", "severity": "warning", "message": "Cache hit ratio 54.2% below threshold 60%"}
+{"timestamp": "2026-12-01T07:11:27Z", "service": "auth-svc", "host": "auth-svc-5f6c8d7b9-hk7vd", "check": "readiness_probe", "severity": "info", "message": "Readiness probe succeeded"}
+{"timestamp": "2026-12-01T07:11:37Z", "service": "batch-jobs", "host": "airflow-worker-3", "check": "dag_duration", "severity": "info", "message": "DAG nightly_export took 14m (p95 11m)"}
+{"timestamp": "2026-12-01T07:13:34Z", "service": "node", "host": "ip-10-0-3-26.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 90% for 10m"}
+{"timestamp": "2026-12-01T07:14:11Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 1165ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T07:14:37Z", "service": "auth-svc", "host": "auth-svc-5f6c8d7b9-hk7vd", "check": "readiness_probe", "severity": "high", "message": "Readiness probe failed: HTTP 503"}
+{"timestamp": "2026-12-01T07:15:27Z", "service": "cdn-edge", "host": "edge-lax-07", "check": "cache_hit_ratio", "severity": "warning", "message": "Cache hit ratio 54.2% below threshold 60%"}
+{"timestamp": "2026-12-01T07:16:41Z", "service": "search-svc", "host": "search-svc-6b8d9c7f4-qp5lm", "check": "memory_usage", "severity": "high", "message": "Container memory 78% of 2Gi limit"}
+{"timestamp": "2026-12-01T07:17:09Z", "service": "node", "host": "ip-10-0-2-55.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 93% for 10m"}
+{"timestamp": "2026-12-01T07:17:25Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 2238/min"}
+{"timestamp": "2026-12-01T07:17:52Z", "service": "node", "host": "ip-10-0-2-47.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 87%"}
+{"timestamp": "2026-12-01T07:17:55Z", "service": "auth-svc", "host": "auth-svc-5f6c8d7b9-hk7vd", "check": "readiness_probe", "severity": "info", "message": "Readiness probe succeeded"}
+{"timestamp": "2026-12-01T07:20:13Z", "service": "node", "host": "ip-10-0-1-40.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 94%"}
+{"timestamp": "2026-12-01T07:20:26Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 558ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T07:20:38Z", "service": "cdn-edge", "host": "edge-lax-07", "check": "cache_hit_ratio", "severity": "warning", "message": "Cache hit ratio 54.2% below threshold 60%"}
+{"timestamp": "2026-12-01T07:21:17Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 581ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T07:21:23Z", "service": "auth-svc", "host": "auth-svc-5f6c8d7b9-hk7vd", "check": "readiness_probe", "severity": "high", "message": "Readiness probe failed: HTTP 503"}
+{"timestamp": "2026-12-01T07:21:39Z", "service": "node", "host": "ip-10-0-2-28.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 89%"}
+{"timestamp": "2026-12-01T07:23:29Z", "service": "search-svc", "host": "search-svc-6b8d9c7f4-qp5lm", "check": "memory_usage", "severity": "high", "message": "Container memory 80% of 2Gi limit"}
+{"timestamp": "2026-12-01T07:24:44Z", "service": "auth-svc", "host": "auth-svc-5f6c8d7b9-hk7vd", "check": "readiness_probe", "severity": "info", "message": "Readiness probe succeeded"}
+{"timestamp": "2026-12-01T07:25:04Z", "service": "cdn-edge", "host": "edge-lax-07", "check": "cache_hit_ratio", "severity": "warning", "message": "Cache hit ratio 54.2% below threshold 60%"}
+{"timestamp": "2026-12-01T07:26:37Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 1868"}
+{"timestamp": "2026-12-01T07:27:13Z", "service": "batch-jobs", "host": "airflow-worker-3", "check": "dag_duration", "severity": "info", "message": "DAG nightly_export took 14m (p95 11m)"}
+{"timestamp": "2026-12-01T07:27:53Z", "service": "node", "host": "ip-10-0-4-40.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 84%"}
+{"timestamp": "2026-12-01T07:28:08Z", "service": "auth-svc", "host": "auth-svc-5f6c8d7b9-hk7vd", "check": "readiness_probe", "severity": "high", "message": "Readiness probe failed: HTTP 503"}
+{"timestamp": "2026-12-01T07:29:24Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 1079/min"}
+{"timestamp": "2026-12-01T07:30:09Z", "service": "search-svc", "host": "search-svc-6b8d9c7f4-qp5lm", "check": "memory_usage", "severity": "high", "message": "Container memory 82% of 2Gi limit"}
+{"timestamp": "2026-12-01T07:30:24Z", "service": "cdn-edge", "host": "edge-lax-07", "check": "cache_hit_ratio", "severity": "warning", "message": "Cache hit ratio 54.2% below threshold 60%"}
+{"timestamp": "2026-12-01T07:30:33Z", "service": "kafka", "host": "kafka-broker-2.prod.internal", "check": "disk_usage", "severity": "warning", "message": "Disk /data at 82% (37GB free)"}
+{"timestamp": "2026-12-01T07:30:38Z", "service": "node", "host": "ip-10-0-2-49.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 84% for 10m"}
+{"timestamp": "2026-12-01T07:30:41Z", "service": "metrics", "host": "prometheus-0", "check": "scrape_slow", "severity": "info", "message": "Scrape of node-exporter took 5.8s"}
+{"timestamp": "2026-12-01T07:32:02Z", "service": "auth-svc", "host": "auth-svc-5f6c8d7b9-hk7vd", "check": "readiness_probe", "severity": "info", "message": "Readiness probe succeeded"}
+{"timestamp": "2026-12-01T07:32:36Z", "service": "node", "host": "ip-10-0-3-39.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 94% for 10m"}
+{"timestamp": "2026-12-01T07:35:24Z", "service": "cdn-edge", "host": "edge-lax-07", "check": "cache_hit_ratio", "severity": "warning", "message": "Cache hit ratio 54.2% below threshold 60%"}
+{"timestamp": "2026-12-01T07:35:31Z", "service": "auth-svc", "host": "auth-svc-5f6c8d7b9-hk7vd", "check": "readiness_probe", "severity": "high", "message": "Readiness probe failed: HTTP 503"}
+{"timestamp": "2026-12-01T07:35:40Z", "service": "ingress-nginx", "host": "ingress-nginx-controller-0", "check": "tls_expiry", "severity": "warning", "message": "TLS cert api.example.com expires in 13 days"}
+{"timestamp": "2026-12-01T07:35:49Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 819"}
+{"timestamp": "2026-12-01T07:36:08Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 1729ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T07:37:16Z", "service": "search-svc", "host": "search-svc-6b8d9c7f4-qp5lm", "check": "memory_usage", "severity": "high", "message": "Container memory 84% of 2Gi limit"}
+{"timestamp": "2026-12-01T07:38:35Z", "service": "auth-svc", "host": "auth-svc-5f6c8d7b9-hk7vd", "check": "readiness_probe", "severity": "info", "message": "Readiness probe succeeded"}
+{"timestamp": "2026-12-01T07:39:31Z", "service": "metrics", "host": "prometheus-0", "check": "scrape_slow", "severity": "info", "message": "Scrape of node-exporter took 5.8s"}
+{"timestamp": "2026-12-01T07:40:01Z", "service": "rds-orders-prod", "host": "rds-orders-prod.c9x2.us-east-1.rds.amazonaws.com", "check": "db_connections", "severity": "critical", "message": "Connection attempts failing, 483/500 slots in use"}
+{"timestamp": "2026-12-01T07:40:13Z", "service": "node", "host": "ip-10-0-2-50.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 95%"}
+{"timestamp": "2026-12-01T07:40:40Z", "service": "rds-orders-prod", "host": "rds-orders-prod.c9x2.us-east-1.rds.amazonaws.com", "check": "db_failover", "severity": "critical", "message": "Multi-AZ failover initiated, primary unreachable"}
+{"timestamp": "2026-12-01T07:40:55Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 2927"}
+{"timestamp": "2026-12-01T07:41:02Z", "service": "payments-api", "host": "payments-api-7d9f8b6c5-4xk2p", "check": "db_pool_timeout", "severity": "critical", "message": "Timed out acquiring connection from pool after 45s"}
+{"timestamp": "2026-12-01T07:41:04Z", "service": "orders-api", "host": "orders-api-5c77d4f8b-z8d2c", "check": "http_5xx_rate", "severity": "high", "message": "5xx rate 80% over last 5m"}
+{"timestamp": "2026-12-01T07:41:05Z", "service": "orders-api", "host": "orders-api-5c77d4f8b-jt6rl", "check": "http_5xx_rate", "severity": "high", "message": "5xx rate 59% over last 5m"}
+{"timestamp": "2026-12-01T07:41:24Z", "service": "payments-api", "host": "payments-api-7d9f8b6c5-m2vhn", "check": "db_pool_timeout", "severity": "critical", "message": "Timed out acquiring connection from pool after 30s"}
+{"timestamp": "2026-12-01T07:41:35Z", "service": "kafka", "host": "kafka-broker-2.prod.internal", "check": "disk_usage", "severity": "warning", "message": "Disk /data at 85% (24GB free)"}
+{"timestamp": "2026-12-01T07:41:51Z", "service": "payments-api", "host": "payments-api-7d9f8b6c5-9wqzt", "check": "db_pool_timeout", "severity": "critical", "message": "Timed out acquiring connection from pool after 30s"}
+{"timestamp": "2026-12-01T07:42:04Z", "service": "checkout-web", "host": "checkout-web-02", "check": "synthetic_checkout", "severity": "high", "message": "Synthetic checkout failed: HTTP 503 after 28s"}
+{"timestamp": "2026-12-01T07:42:27Z", "service": "node", "host": "ip-10-0-3-10.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 95%"}
+{"timestamp": "2026-12-01T07:42:29Z", "service": "checkout-web", "host": "checkout-web-01", "check": "synthetic_checkout", "severity": "high", "message": "Synthetic checkout failed: HTTP 502 after 16s"}
+{"timestamp": "2026-12-01T07:42:35Z", "service": "checkout-web", "host": "checkout-web-03", "check": "synthetic_checkout", "severity": "high", "message": "Synthetic checkout failed: HTTP 503 after 30s"}
+{"timestamp": "2026-12-01T07:43:29Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 2060ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T07:43:35Z", "service": "payments-api", "host": "payments-api-7d9f8b6c5-4xk2p", "check": "db_pool_timeout", "severity": "critical", "message": "Timed out acquiring connection from pool after 30s"}
+{"timestamp": "2026-12-01T07:43:52Z", "service": "payments-api", "host": "payments-api-7d9f8b6c5-m2vhn", "check": "db_pool_timeout", "severity": "critical", "message": "Timed out acquiring connection from pool after 30s"}
+{"timestamp": "2026-12-01T07:44:08Z", "service": "search-svc", "host": "search-svc-6b8d9c7f4-qp5lm", "check": "memory_usage", "severity": "high", "message": "Container memory 86% of 2Gi limit"}
+{"timestamp": "2026-12-01T07:44:18Z", "service": "payments-api", "host": "payments-api-7d9f8b6c5-9wqzt", "check": "db_pool_timeout", "severity": "critical", "message": "Timed out acquiring connection from pool after 30s"}
+{"timestamp": "2026-12-01T07:44:18Z", "service": "orders-api", "host": "orders-api-5c77d4f8b-jt6rl", "check": "http_5xx_rate", "severity": "high", "message": "5xx rate 70% over last 5m"}
+{"timestamp": "2026-12-01T07:44:42Z", "service": "orders-api", "host": "orders-api-5c77d4f8b-z8d2c", "check": "http_5xx_rate", "severity": "high", "message": "5xx rate 37% over last 5m"}
+{"timestamp": "2026-12-01T07:45:15Z", "service": "rds-orders-prod", "host": "rds-orders-prod.c9x2.us-east-1.rds.amazonaws.com", "check": "db_connections", "severity": "critical", "message": "Connection attempts failing, 488/500 slots in use"}
+{"timestamp": "2026-12-01T07:45:56Z", "service": "node", "host": "ip-10-0-1-15.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 87%"}
+{"timestamp": "2026-12-01T07:46:10Z", "service": "checkout-web", "host": "checkout-web-01", "check": "synthetic_checkout", "severity": "high", "message": "Synthetic checkout failed: HTTP 503 after 19s"}
+{"timestamp": "2026-12-01T07:46:10Z", "service": "checkout-web", "host": "checkout-web-02", "check": "synthetic_checkout", "severity": "high", "message": "Synthetic checkout failed: HTTP 503 after 28s"}
+{"timestamp": "2026-12-01T07:46:14Z", "service": "payments-api", "host": "payments-api-7d9f8b6c5-4xk2p", "check": "db_pool_timeout", "severity": "critical", "message": "Timed out acquiring connection from pool after 30s"}
+{"timestamp": "2026-12-01T07:46:20Z", "service": "checkout-web", "host": "checkout-web-03", "check": "synthetic_checkout", "severity": "high", "message": "Synthetic checkout failed: HTTP 500 after 29s"}
+{"timestamp": "2026-12-01T07:46:38Z", "service": "payments-api", "host": "payments-api-7d9f8b6c5-m2vhn", "check": "db_pool_timeout", "severity": "critical", "message": "Timed out acquiring connection from pool after 30s"}
+{"timestamp": "2026-12-01T07:46:44Z", "service": "payments-api", "host": "payments-api-7d9f8b6c5-9wqzt", "check": "db_pool_timeout", "severity": "critical", "message": "Timed out acquiring connection from pool after 30s"}
+{"timestamp": "2026-12-01T07:47:40Z", "service": "orders-api", "host": "orders-api-5c77d4f8b-jt6rl", "check": "http_5xx_rate", "severity": "high", "message": "5xx rate 88% over last 5m"}
+{"timestamp": "2026-12-01T07:47:49Z", "service": "orders-api", "host": "orders-api-5c77d4f8b-z8d2c", "check": "http_5xx_rate", "severity": "high", "message": "5xx rate 49% over last 5m"}
+{"timestamp": "2026-12-01T07:48:51Z", "service": "payments-api", "host": "payments-api-7d9f8b6c5-9wqzt", "check": "db_pool_timeout", "severity": "critical", "message": "Timed out acquiring connection from pool after 45s"}
+{"timestamp": "2026-12-01T07:49:05Z", "service": "payments-api", "host": "payments-api-7d9f8b6c5-4xk2p", "check": "db_pool_timeout", "severity": "critical", "message": "Timed out acquiring connection from pool after 30s"}
+{"timestamp": "2026-12-01T07:49:21Z", "service": "payments-api", "host": "payments-api-7d9f8b6c5-m2vhn", "check": "db_pool_timeout", "severity": "critical", "message": "Timed out acquiring connection from pool after 30s"}
+{"timestamp": "2026-12-01T07:49:42Z", "service": "batch-jobs", "host": "airflow-worker-3", "check": "dag_duration", "severity": "info", "message": "DAG nightly_export took 14m (p95 11m)"}
+{"timestamp": "2026-12-01T07:50:05Z", "service": "orders-api", "host": "orders-api-5c77d4f8b-z8d2c", "check": "http_5xx_rate", "severity": "high", "message": "5xx rate 53% over last 5m"}
+{"timestamp": "2026-12-01T07:50:08Z", "service": "rds-orders-prod", "host": "rds-orders-prod.c9x2.us-east-1.rds.amazonaws.com", "check": "db_connections", "severity": "critical", "message": "Connection attempts failing, 487/500 slots in use"}
+{"timestamp": "2026-12-01T07:50:10Z", "service": "checkout-web", "host": "checkout-web-02", "check": "synthetic_checkout", "severity": "high", "message": "Synthetic checkout failed: HTTP 503 after 15s"}
+{"timestamp": "2026-12-01T07:50:13Z", "service": "checkout-web", "host": "checkout-web-01", "check": "synthetic_checkout", "severity": "high", "message": "Synthetic checkout failed: HTTP 502 after 19s"}
+{"timestamp": "2026-12-01T07:50:52Z", "service": "checkout-web", "host": "checkout-web-03", "check": "synthetic_checkout", "severity": "high", "message": "Synthetic checkout failed: HTTP 500 after 15s"}
+{"timestamp": "2026-12-01T07:50:53Z", "service": "batch-jobs", "host": "airflow-worker-3", "check": "dag_duration", "severity": "info", "message": "DAG nightly_export took 14m (p95 11m)"}
+{"timestamp": "2026-12-01T07:50:56Z", "service": "orders-api", "host": "orders-api-5c77d4f8b-jt6rl", "check": "http_5xx_rate", "severity": "high", "message": "5xx rate 74% over last 5m"}
+{"timestamp": "2026-12-01T07:51:09Z", "service": "payments-api", "host": "payments-api-7d9f8b6c5-9wqzt", "check": "db_pool_timeout", "severity": "critical", "message": "Timed out acquiring connection from pool after 30s"}
+{"timestamp": "2026-12-01T07:51:15Z", "service": "search-svc", "host": "search-svc-6b8d9c7f4-qp5lm", "check": "memory_usage", "severity": "high", "message": "Container memory 88% of 2Gi limit"}
+{"timestamp": "2026-12-01T07:51:35Z", "service": "node", "host": "ip-10-0-2-53.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 86%"}
+{"timestamp": "2026-12-01T07:51:45Z", "service": "payments-api", "host": "payments-api-7d9f8b6c5-4xk2p", "check": "db_pool_timeout", "severity": "critical", "message": "Timed out acquiring connection from pool after 30s"}
+{"timestamp": "2026-12-01T07:51:46Z", "service": "payments-api", "host": "payments-api-7d9f8b6c5-m2vhn", "check": "db_pool_timeout", "severity": "critical", "message": "Timed out acquiring connection from pool after 30s"}
+{"timestamp": "2026-12-01T07:52:04Z", "service": "rds-orders-prod", "host": "rds-orders-prod.c9x2.us-east-1.rds.amazonaws.com", "check": "db_failover", "severity": "info", "message": "Replica promoted, replication lag 0s"}
+{"timestamp": "2026-12-01T07:52:43Z", "service": "kafka", "host": "kafka-broker-2.prod.internal", "check": "disk_usage", "severity": "warning", "message": "Disk /data at 88% (8GB free)"}
+{"timestamp": "2026-12-01T07:53:14Z", "service": "orders-api", "host": "orders-api-5c77d4f8b-z8d2c", "check": "http_5xx_rate", "severity": "high", "message": "5xx rate 89% over last 5m"}
+{"timestamp": "2026-12-01T07:53:23Z", "service": "orders-api", "host": "orders-api-5c77d4f8b-jt6rl", "check": "http_5xx_rate", "severity": "high", "message": "5xx rate 90% over last 5m"}
+{"timestamp": "2026-12-01T07:53:44Z", "service": "payments-api", "host": "payments-api-7d9f8b6c5-4xk2p", "check": "db_pool_timeout", "severity": "critical", "message": "Timed out acquiring connection from pool after 45s"}
+{"timestamp": "2026-12-01T07:54:04Z", "service": "payments-api", "host": "payments-api-7d9f8b6c5-m2vhn", "check": "db_pool_timeout", "severity": "critical", "message": "Timed out acquiring connection from pool after 45s"}
+{"timestamp": "2026-12-01T07:54:17Z", "service": "checkout-web", "host": "checkout-web-02", "check": "synthetic_checkout", "severity": "high", "message": "Synthetic checkout failed: HTTP 502 after 20s"}
+{"timestamp": "2026-12-01T07:54:18Z", "service": "payments-api", "host": "payments-api-7d9f8b6c5-9wqzt", "check": "db_pool_timeout", "severity": "critical", "message": "Timed out acquiring connection from pool after 30s"}
+{"timestamp": "2026-12-01T07:54:25Z", "service": "checkout-web", "host": "checkout-web-03", "check": "synthetic_checkout", "severity": "high", "message": "Synthetic checkout failed: HTTP 500 after 18s"}
+{"timestamp": "2026-12-01T07:54:37Z", "service": "node", "host": "ip-10-0-4-12.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 92%"}
+{"timestamp": "2026-12-01T07:54:44Z", "service": "checkout-web", "host": "checkout-web-01", "check": "synthetic_checkout", "severity": "high", "message": "Synthetic checkout failed: HTTP 503 after 16s"}
+{"timestamp": "2026-12-01T07:55:43Z", "service": "rds-orders-prod", "host": "rds-orders-prod.c9x2.us-east-1.rds.amazonaws.com", "check": "db_connections", "severity": "critical", "message": "Connection attempts failing, 483/500 slots in use"}
+{"timestamp": "2026-12-01T07:55:58Z", "service": "rds-orders-prod", "host": "rds-orders-prod.c9x2.us-east-1.rds.amazonaws.com", "check": "db_failover", "severity": "info", "message": "Failover completed, new primary in us-east-1b"}
+{"timestamp": "2026-12-01T07:56:06Z", "service": "payments-api", "host": "payments-api-7d9f8b6c5-9wqzt", "check": "db_pool_timeout", "severity": "critical", "message": "Timed out acquiring connection from pool after 30s"}
+{"timestamp": "2026-12-01T07:56:06Z", "service": "orders-api", "host": "orders-api-5c77d4f8b-z8d2c", "check": "http_5xx_rate", "severity": "high", "message": "5xx rate 90% over last 5m"}
+{"timestamp": "2026-12-01T07:56:12Z", "service": "orders-api", "host": "orders-api-5c77d4f8b-jt6rl", "check": "http_5xx_rate", "severity": "high", "message": "5xx rate 71% over last 5m"}
+{"timestamp": "2026-12-01T07:56:37Z", "service": "payments-api", "host": "payments-api-7d9f8b6c5-4xk2p", "check": "db_pool_timeout", "severity": "critical", "message": "Timed out acquiring connection from pool after 45s"}
+{"timestamp": "2026-12-01T07:56:59Z", "service": "payments-api", "host": "payments-api-7d9f8b6c5-m2vhn", "check": "db_pool_timeout", "severity": "critical", "message": "Timed out acquiring connection from pool after 30s"}
+{"timestamp": "2026-12-01T07:57:29Z", "service": "metrics", "host": "prometheus-0", "check": "scrape_slow", "severity": "info", "message": "Scrape of node-exporter took 5.8s"}
+{"timestamp": "2026-12-01T07:58:39Z", "service": "node", "host": "ip-10-0-3-14.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 92% for 10m"}
+{"timestamp": "2026-12-01T07:58:41Z", "service": "node", "host": "ip-10-0-1-20.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 95% for 10m"}
+{"timestamp": "2026-12-01T07:58:47Z", "service": "search-svc", "host": "search-svc-6b8d9c7f4-qp5lm", "check": "memory_usage", "severity": "critical", "message": "Container memory 90% of 2Gi limit"}
+{"timestamp": "2026-12-01T07:58:56Z", "service": "rds-orders-prod", "host": "rds-orders-prod.c9x2.us-east-1.rds.amazonaws.com", "check": "db_failover", "severity": "info", "message": "Connections recovering, 120/500 in use"}
+{"timestamp": "2026-12-01T08:00:05Z", "service": "rds-orders-prod", "host": "rds-orders-prod.c9x2.us-east-1.rds.amazonaws.com", "check": "db_connections", "severity": "critical", "message": "Connection attempts failing, 497/500 slots in use"}
+{"timestamp": "2026-12-01T08:02:06Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 2157/min"}
+{"timestamp": "2026-12-01T08:03:37Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 3115"}
+{"timestamp": "2026-12-01T08:03:43Z", "service": "kafka", "host": "kafka-broker-2.prod.internal", "check": "disk_usage", "severity": "high", "message": "Disk /data at 91% (15GB free)"}
+{"timestamp": "2026-12-01T08:05:35Z", "service": "search-svc", "host": "search-svc-6b8d9c7f4-qp5lm", "check": "memory_usage", "severity": "critical", "message": "Container memory 92% of 2Gi limit"}
+{"timestamp": "2026-12-01T08:05:40Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 3279ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T08:13:39Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 3255/min"}
+{"timestamp": "2026-12-01T08:14:49Z", "service": "kafka", "host": "kafka-broker-2.prod.internal", "check": "disk_usage", "severity": "high", "message": "Disk /data at 94% (25GB free)"}
+{"timestamp": "2026-12-01T08:17:02Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 1899/min"}
+{"timestamp": "2026-12-01T08:17:38Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 1770/min"}
+{"timestamp": "2026-12-01T08:23:03Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 333"}
+{"timestamp": "2026-12-01T08:24:00Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 603/min"}
+{"timestamp": "2026-12-01T08:25:07Z", "service": "kafka", "host": "kafka-broker-2.prod.internal", "check": "disk_usage", "severity": "high", "message": "Disk /data at 96% (29GB free)"}
+{"timestamp": "2026-12-01T08:26:36Z", "service": "node", "host": "ip-10-0-3-51.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 81% for 10m"}
+{"timestamp": "2026-12-01T08:26:49Z", "service": "node", "host": "ip-10-0-2-20.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 86%"}
+{"timestamp": "2026-12-01T08:27:34Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 1685"}
+{"timestamp": "2026-12-01T08:30:34Z", "service": "search-svc", "host": "search-svc-6b8d9c7f4-qp5lm", "check": "pod_restart", "severity": "high", "message": "Container OOMKilled, restart count 3"}
+{"timestamp": "2026-12-01T08:31:16Z", "service": "search-svc", "host": "search-svc-6b8d9c7f4-qp5lm", "check": "pod_restart", "severity": "high", "message": "Container OOMKilled, restart count 4"}
+{"timestamp": "2026-12-01T08:32:00Z", "service": "node", "host": "ip-10-0-4-28.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 95%"}
+{"timestamp": "2026-12-01T08:33:35Z", "service": "node", "host": "ip-10-0-1-30.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 88% for 10m"}
+{"timestamp": "2026-12-01T08:36:27Z", "service": "kafka", "host": "kafka-broker-2.prod.internal", "check": "disk_usage", "severity": "critical", "message": "Disk /data at 98% (26GB free)"}
+{"timestamp": "2026-12-01T08:37:13Z", "service": "node", "host": "ip-10-0-3-15.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 87% for 10m"}
+{"timestamp": "2026-12-01T08:37:24Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 3160ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T08:38:32Z", "service": "node", "host": "ip-10-0-3-19.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 94% for 10m"}
+{"timestamp": "2026-12-01T08:38:58Z", "service": "node", "host": "ip-10-0-4-50.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 86%"}
+{"timestamp": "2026-12-01T08:39:14Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 1715"}
+{"timestamp": "2026-12-01T08:41:23Z", "service": "batch-jobs", "host": "airflow-worker-3", "check": "dag_duration", "severity": "info", "message": "DAG nightly_export took 14m (p95 11m)"}
+{"timestamp": "2026-12-01T08:43:31Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 1682/min"}
+{"timestamp": "2026-12-01T08:44:34Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 3582ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T08:44:35Z", "service": "node", "host": "ip-10-0-1-10.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 83%"}
+{"timestamp": "2026-12-01T08:46:33Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 3881/min"}
+{"timestamp": "2026-12-01T08:47:10Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 2799/min"}
+{"timestamp": "2026-12-01T08:47:29Z", "service": "kafka", "host": "kafka-broker-2.prod.internal", "check": "disk_usage", "severity": "critical", "message": "Disk /data at 99% (18GB free)"}
+{"timestamp": "2026-12-01T08:49:04Z", "service": "node", "host": "ip-10-0-4-15.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 90%"}
+{"timestamp": "2026-12-01T08:51:23Z", "service": "node", "host": "ip-10-0-2-54.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 95%"}
+{"timestamp": "2026-12-01T08:54:21Z", "service": "metrics", "host": "prometheus-0", "check": "scrape_slow", "severity": "info", "message": "Scrape of node-exporter took 5.8s"}
+{"timestamp": "2026-12-01T08:55:02Z", "service": "metrics", "host": "prometheus-0", "check": "scrape_slow", "severity": "info", "message": "Scrape of node-exporter took 5.8s"}
+{"timestamp": "2026-12-01T08:55:03Z", "service": "ingress-nginx", "host": "ingress-nginx-controller-0", "check": "tls_expiry", "severity": "warning", "message": "TLS cert api.example.com expires in 12 days"}
+{"timestamp": "2026-12-01T09:00:24Z", "service": "metrics", "host": "prometheus-0", "check": "scrape_slow", "severity": "info", "message": "Scrape of node-exporter took 5.8s"}
+{"timestamp": "2026-12-01T09:04:02Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 1713"}
+{"timestamp": "2026-12-01T09:05:00Z", "service": "kafka", "host": "kafka-broker-2.prod.internal", "check": "under_replicated_partitions", "severity": "high", "message": "Under-replicated partitions: 34"}
+{"timestamp": "2026-12-01T09:07:02Z", "service": "node", "host": "ip-10-0-4-10.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 86% for 10m"}
+{"timestamp": "2026-12-01T09:07:55Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 2145ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T09:08:31Z", "service": "metrics", "host": "prometheus-0", "check": "scrape_slow", "severity": "info", "message": "Scrape of node-exporter took 5.8s"}
+{"timestamp": "2026-12-01T09:09:34Z", "service": "batch-jobs", "host": "airflow-worker-3", "check": "dag_duration", "severity": "info", "message": "DAG nightly_export took 14m (p95 11m)"}
+{"timestamp": "2026-12-01T09:10:46Z", "service": "consumer-lag", "host": "orders-consumer-group", "check": "lag", "severity": "high", "message": "Consumer lag 184230 messages on topic orders.events"}
+{"timestamp": "2026-12-01T09:10:55Z", "service": "web-frontend", "host": "web-frontend-6d4b7c9-bbb22", "check": "crashloop", "severity": "high", "message": "CrashLoopBackOff: back-off restarting failed container"}
+{"timestamp": "2026-12-01T09:11:09Z", "service": "web-frontend", "host": "web-frontend-6d4b7c9-ccc33", "check": "crashloop", "severity": "high", "message": "CrashLoopBackOff: back-off restarting failed container"}
+{"timestamp": "2026-12-01T09:11:19Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 3009ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T09:11:34Z", "service": "web-frontend", "host": "web-frontend-6d4b7c9-ddd44", "check": "crashloop", "severity": "high", "message": "CrashLoopBackOff: back-off restarting failed container"}
+{"timestamp": "2026-12-01T09:12:32Z", "service": "web-frontend", "host": "web-frontend-6d4b7c9-aaa11", "check": "crashloop", "severity": "high", "message": "CrashLoopBackOff: back-off restarting failed container"}
+{"timestamp": "2026-12-01T09:13:32Z", "service": "web-frontend", "host": "web-frontend-6d4b7c9-aaa11", "check": "image_pull", "severity": "warning", "message": "ErrImagePull: manifest for web-frontend:2.14.2 not found"}
+{"timestamp": "2026-12-01T09:13:44Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 3309"}
+{"timestamp": "2026-12-01T09:14:48Z", "service": "web-frontend", "host": "web-frontend-6d4b7c9-ccc33", "check": "image_pull", "severity": "warning", "message": "ErrImagePull: manifest for web-frontend:2.14.2 not found"}
+{"timestamp": "2026-12-01T09:14:53Z", "service": "web-frontend", "host": "web-frontend-6d4b7c9-bbb22", "check": "image_pull", "severity": "warning", "message": "ErrImagePull: manifest for web-frontend:2.14.2 not found"}
+{"timestamp": "2026-12-01T09:15:38Z", "service": "web-frontend", "host": "web-frontend-lb", "check": "http_5xx_rate", "severity": "high", "message": "5xx rate 12% over last 5m"}
+{"timestamp": "2026-12-01T09:16:58Z", "service": "web-frontend", "host": "web-frontend-6d4b7c9-ddd44", "check": "image_pull", "severity": "warning", "message": "ErrImagePull: manifest for web-frontend:2.14.2 not found"}
+{"timestamp": "2026-12-01T09:17:49Z", "service": "node", "host": "ip-10-0-4-58.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 82% for 10m"}
+{"timestamp": "2026-12-01T09:18:23Z", "service": "batch-jobs", "host": "airflow-worker-3", "check": "dag_duration", "severity": "info", "message": "DAG nightly_export took 14m (p95 11m)"}
+{"timestamp": "2026-12-01T09:18:31Z", "service": "web-frontend", "host": "web-frontend-lb", "check": "http_5xx_rate", "severity": "high", "message": "5xx rate 22% over last 5m"}
+{"timestamp": "2026-12-01T09:19:28Z", "service": "node", "host": "ip-10-0-3-40.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 93% for 10m"}
+{"timestamp": "2026-12-01T09:20:26Z", "service": "batch-jobs", "host": "airflow-worker-3", "check": "dag_duration", "severity": "info", "message": "DAG nightly_export took 14m (p95 11m)"}
+{"timestamp": "2026-12-01T09:21:07Z", "service": "web-frontend", "host": "web-frontend-lb", "check": "http_5xx_rate", "severity": "high", "message": "5xx rate 12% over last 5m"}
+{"timestamp": "2026-12-01T09:21:31Z", "service": "node", "host": "ip-10-0-1-29.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 90% for 10m"}
+{"timestamp": "2026-12-01T09:24:56Z", "service": "web-frontend", "host": "web-frontend-lb", "check": "http_5xx_rate", "severity": "high", "message": "5xx rate 23% over last 5m"}
+{"timestamp": "2026-12-01T09:24:56Z", "service": "node", "host": "ip-10-0-4-29.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 83%"}
+{"timestamp": "2026-12-01T09:27:02Z", "service": "node", "host": "ip-10-0-1-58.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 80%"}
+{"timestamp": "2026-12-01T09:27:51Z", "service": "web-frontend", "host": "web-frontend-lb", "check": "http_5xx_rate", "severity": "high", "message": "5xx rate 38% over last 5m"}
+{"timestamp": "2026-12-01T09:29:46Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 2359"}
+{"timestamp": "2026-12-01T09:30:15Z", "service": "web-frontend", "host": "web-frontend-lb", "check": "http_5xx_rate", "severity": "high", "message": "5xx rate 21% over last 5m"}
+{"timestamp": "2026-12-01T09:32:34Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 3015ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T09:33:51Z", "service": "batch-jobs", "host": "airflow-worker-3", "check": "dag_duration", "severity": "info", "message": "DAG nightly_export took 14m (p95 11m)"}
+{"timestamp": "2026-12-01T09:33:53Z", "service": "node", "host": "ip-10-0-1-49.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 94% for 10m"}
+{"timestamp": "2026-12-01T09:34:37Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 1715"}
+{"timestamp": "2026-12-01T09:36:08Z", "service": "node", "host": "ip-10-0-1-28.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 83% for 10m"}
+{"timestamp": "2026-12-01T09:38:19Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 3363"}
+{"timestamp": "2026-12-01T09:45:56Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 3934"}
+{"timestamp": "2026-12-01T09:50:13Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 1485/min"}
+{"timestamp": "2026-12-01T09:50:24Z", "service": "node", "host": "ip-10-0-2-51.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 81% for 10m"}
+{"timestamp": "2026-12-01T09:54:12Z", "service": "node", "host": "ip-10-0-1-13.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 80%"}
+{"timestamp": "2026-12-01T09:55:46Z", "service": "node", "host": "ip-10-0-2-36.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 95% for 10m"}
+{"timestamp": "2026-12-01T09:56:08Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 1218ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T09:56:46Z", "service": "metrics", "host": "prometheus-0", "check": "scrape_slow", "severity": "info", "message": "Scrape of node-exporter took 5.8s"}
+{"timestamp": "2026-12-01T09:57:16Z", "service": "metrics", "host": "prometheus-0", "check": "scrape_slow", "severity": "info", "message": "Scrape of node-exporter took 5.8s"}
+{"timestamp": "2026-12-01T09:58:04Z", "service": "batch-jobs", "host": "airflow-worker-3", "check": "dag_duration", "severity": "info", "message": "DAG nightly_export took 14m (p95 11m)"}
+{"timestamp": "2026-12-01T09:58:24Z", "service": "batch-jobs", "host": "airflow-worker-3", "check": "dag_duration", "severity": "info", "message": "DAG nightly_export took 14m (p95 11m)"}
+{"timestamp": "2026-12-01T09:59:55Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 486"}
+{"timestamp": "2026-12-01T10:00:05Z", "service": "inventory-api", "host": "inventory-api-84c5d6f77-x9n2b", "check": "latency_p99", "severity": "warning", "message": "p99 latency 1918ms (SLO 800ms)"}
+{"timestamp": "2026-12-01T10:00:42Z", "service": "metrics", "host": "prometheus-0", "check": "scrape_slow", "severity": "info", "message": "Scrape of node-exporter took 5.8s"}
+{"timestamp": "2026-12-01T10:01:28Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 1528"}
+{"timestamp": "2026-12-01T10:02:09Z", "service": "batch-jobs", "host": "airflow-worker-3", "check": "dag_duration", "severity": "info", "message": "DAG nightly_export took 14m (p95 11m)"}
+{"timestamp": "2026-12-01T10:02:54Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 2231/min"}
+{"timestamp": "2026-12-01T10:04:08Z", "service": "inventory-api", "host": "inventory-api-84c5d6f77-x9n2b", "check": "latency_p99", "severity": "warning", "message": "p99 latency 2795ms (SLO 800ms)"}
+{"timestamp": "2026-12-01T10:08:16Z", "service": "inventory-api", "host": "inventory-api-84c5d6f77-x9n2b", "check": "latency_p99", "severity": "warning", "message": "p99 latency 3151ms (SLO 800ms)"}
+{"timestamp": "2026-12-01T10:08:16Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 1189/min"}
+{"timestamp": "2026-12-01T10:09:34Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 2961"}
+{"timestamp": "2026-12-01T10:10:14Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 2324/min"}
+{"timestamp": "2026-12-01T10:10:29Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 2570/min"}
+{"timestamp": "2026-12-01T10:11:07Z", "service": "node", "host": "ip-10-0-2-16.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 83% for 10m"}
+{"timestamp": "2026-12-01T10:11:23Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 1905"}
+{"timestamp": "2026-12-01T10:12:35Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 1409ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T10:12:41Z", "service": "metrics", "host": "prometheus-0", "check": "scrape_slow", "severity": "info", "message": "Scrape of node-exporter took 5.8s"}
+{"timestamp": "2026-12-01T10:12:59Z", "service": "inventory-api", "host": "inventory-api-84c5d6f77-x9n2b", "check": "latency_p99", "severity": "warning", "message": "p99 latency 2880ms (SLO 800ms)"}
+{"timestamp": "2026-12-01T10:13:51Z", "service": "batch-jobs", "host": "airflow-worker-3", "check": "dag_duration", "severity": "info", "message": "DAG nightly_export took 14m (p95 11m)"}
+{"timestamp": "2026-12-01T10:15:14Z", "service": "ingress-nginx", "host": "ingress-nginx-controller-0", "check": "tls_expiry", "severity": "warning", "message": "TLS cert api.example.com expires in 11 days"}
+{"timestamp": "2026-12-01T10:16:19Z", "service": "inventory-api", "host": "inventory-api-84c5d6f77-x9n2b", "check": "tcp_retransmits", "severity": "high", "message": "TCP retransmits 505/s"}
+{"timestamp": "2026-12-01T10:16:42Z", "service": "node", "host": "ip-10-0-1-41.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 82% for 10m"}
+{"timestamp": "2026-12-01T10:20:13Z", "service": "metrics", "host": "prometheus-0", "check": "scrape_slow", "severity": "info", "message": "Scrape of node-exporter took 5.8s"}
+{"timestamp": "2026-12-01T10:20:57Z", "service": "inventory-api", "host": "inventory-api-84c5d6f77-x9n2b", "check": "packet_loss", "severity": "high", "message": "Packet loss 16% to rds-inventory"}
+{"timestamp": "2026-12-01T10:24:14Z", "service": "inventory-api", "host": "inventory-api-84c5d6f77-x9n2b", "check": "latency_p99", "severity": "high", "message": "p99 latency 2859ms (SLO 800ms)"}
+{"timestamp": "2026-12-01T10:25:16Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 1660/min"}
+{"timestamp": "2026-12-01T10:27:14Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 2244ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T10:28:17Z", "service": "node", "host": "ip-10-0-1-15.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 92% for 10m"}
+{"timestamp": "2026-12-01T10:28:29Z", "service": "node", "host": "ip-10-0-4-28.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 83%"}
+{"timestamp": "2026-12-01T10:28:35Z", "service": "inventory-api", "host": "inventory-api-84c5d6f77-x9n2b", "check": "tcp_retransmits", "severity": "high", "message": "TCP retransmits 321/s"}
+{"timestamp": "2026-12-01T10:28:59Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 1012/min"}
+{"timestamp": "2026-12-01T10:32:04Z", "service": "inventory-api", "host": "inventory-api-84c5d6f77-x9n2b", "check": "latency_p99", "severity": "high", "message": "p99 latency 2271ms (SLO 800ms)"}
+{"timestamp": "2026-12-01T10:33:42Z", "service": "metrics", "host": "prometheus-0", "check": "scrape_slow", "severity": "info", "message": "Scrape of node-exporter took 5.8s"}
+{"timestamp": "2026-12-01T10:34:37Z", "service": "node", "host": "ip-10-0-3-17.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 87%"}
+{"timestamp": "2026-12-01T10:38:43Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 1242ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T10:40:15Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 612"}
+{"timestamp": "2026-12-01T10:43:16Z", "service": "node", "host": "ip-10-0-2-26.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 86% for 10m"}
+{"timestamp": "2026-12-01T10:43:24Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 1140"}
+{"timestamp": "2026-12-01T10:43:52Z", "service": "batch-jobs", "host": "airflow-worker-3", "check": "dag_duration", "severity": "info", "message": "DAG nightly_export took 14m (p95 11m)"}
+{"timestamp": "2026-12-01T10:44:25Z", "service": "node", "host": "ip-10-0-3-15.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 88%"}
+{"timestamp": "2026-12-01T10:45:10Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 768ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T10:48:33Z", "service": "batch-jobs", "host": "airflow-worker-3", "check": "dag_duration", "severity": "info", "message": "DAG nightly_export took 14m (p95 11m)"}
+{"timestamp": "2026-12-01T10:48:43Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 3150/min"}
+{"timestamp": "2026-12-01T10:50:37Z", "service": "metrics", "host": "prometheus-0", "check": "scrape_slow", "severity": "info", "message": "Scrape of node-exporter took 5.8s"}
+{"timestamp": "2026-12-01T10:54:16Z", "service": "node", "host": "ip-10-0-1-52.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 83%"}
+{"timestamp": "2026-12-01T11:00:30Z", "service": "node", "host": "ip-10-0-4-26.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 80%"}
+{"timestamp": "2026-12-01T11:01:31Z", "service": "batch-jobs", "host": "airflow-worker-3", "check": "dag_duration", "severity": "info", "message": "DAG nightly_export took 14m (p95 11m)"}
+{"timestamp": "2026-12-01T11:04:21Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 1115/min"}
+{"timestamp": "2026-12-01T11:05:05Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 3668ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T11:06:02Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 3702/min"}
+{"timestamp": "2026-12-01T11:09:42Z", "service": "metrics", "host": "prometheus-0", "check": "scrape_slow", "severity": "info", "message": "Scrape of node-exporter took 5.8s"}
+{"timestamp": "2026-12-01T11:10:10Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 521/min"}
+{"timestamp": "2026-12-01T11:11:19Z", "service": "node", "host": "ip-10-0-2-25.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 85% for 10m"}
+{"timestamp": "2026-12-01T11:11:27Z", "service": "node", "host": "ip-10-0-4-18.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 81% for 10m"}
+{"timestamp": "2026-12-01T11:13:48Z", "service": "metrics", "host": "prometheus-0", "check": "scrape_slow", "severity": "info", "message": "Scrape of node-exporter took 5.8s"}
+{"timestamp": "2026-12-01T11:14:32Z", "service": "batch-jobs", "host": "airflow-worker-3", "check": "dag_duration", "severity": "info", "message": "DAG nightly_export took 14m (p95 11m)"}
+{"timestamp": "2026-12-01T11:16:37Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 3172"}
+{"timestamp": "2026-12-01T11:19:41Z", "service": "metrics", "host": "prometheus-0", "check": "scrape_slow", "severity": "info", "message": "Scrape of node-exporter took 5.8s"}
+{"timestamp": "2026-12-01T11:20:31Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 2183/min"}
+{"timestamp": "2026-12-01T11:20:54Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 2809ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T11:22:57Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 1078ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T11:23:49Z", "service": "node", "host": "ip-10-0-1-56.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 89%"}
+{"timestamp": "2026-12-01T11:24:11Z", "service": "node", "host": "ip-10-0-2-60.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 88%"}
+{"timestamp": "2026-12-01T11:26:40Z", "service": "api-gateway", "host": "api-gw-02", "check": "latency_p95", "severity": "warning", "message": "p95 latency 2641ms (SLO 500ms)"}
+{"timestamp": "2026-12-01T11:28:11Z", "service": "node", "host": "ip-10-0-2-41.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 87% for 10m"}
+{"timestamp": "2026-12-01T11:31:15Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 2852/min"}
+{"timestamp": "2026-12-01T11:32:41Z", "service": "node", "host": "ip-10-0-4-53.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 90%"}
+{"timestamp": "2026-12-01T11:33:33Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 3697/min"}
+{"timestamp": "2026-12-01T11:35:15Z", "service": "node", "host": "ip-10-0-2-41.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 88% for 10m"}
+{"timestamp": "2026-12-01T11:38:36Z", "service": "node", "host": "ip-10-0-4-35.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 82% for 10m"}
+{"timestamp": "2026-12-01T11:41:26Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 3152/min"}
+{"timestamp": "2026-12-01T11:41:59Z", "service": "node", "host": "ip-10-0-1-21.ec2.internal", "check": "disk_inodes", "severity": "info", "message": "Inode usage 95%"}
+{"timestamp": "2026-12-01T11:47:17Z", "service": "node", "host": "ip-10-0-2-41.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 90% for 10m"}
+{"timestamp": "2026-12-01T11:47:40Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 3773/min"}
+{"timestamp": "2026-12-01T11:47:52Z", "service": "batch-jobs", "host": "airflow-worker-3", "check": "dag_duration", "severity": "info", "message": "DAG nightly_export took 14m (p95 11m)"}
+{"timestamp": "2026-12-01T11:48:32Z", "service": "metrics", "host": "prometheus-0", "check": "scrape_slow", "severity": "info", "message": "Scrape of node-exporter took 5.8s"}
+{"timestamp": "2026-12-01T11:48:59Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 1955"}
+{"timestamp": "2026-12-01T11:49:02Z", "service": "metrics", "host": "prometheus-0", "check": "scrape_slow", "severity": "info", "message": "Scrape of node-exporter took 5.8s"}
+{"timestamp": "2026-12-01T11:49:14Z", "service": "mailer", "host": "mailer-7c9d5b8f6-r4t8w", "check": "queue_depth", "severity": "warning", "message": "Outbound mail queue depth 463"}
+{"timestamp": "2026-12-01T11:51:41Z", "service": "node", "host": "ip-10-0-1-37.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 83% for 10m"}
+{"timestamp": "2026-12-01T11:52:12Z", "service": "metrics", "host": "prometheus-0", "check": "scrape_slow", "severity": "info", "message": "Scrape of node-exporter took 5.8s"}
+{"timestamp": "2026-12-01T11:53:42Z", "service": "batch-jobs", "host": "airflow-worker-3", "check": "dag_duration", "severity": "info", "message": "DAG nightly_export took 14m (p95 11m)"}
+{"timestamp": "2026-12-01T11:56:20Z", "service": "redis-cache", "host": "redis-cache-1.prod.internal", "check": "evictions", "severity": "warning", "message": "Evicted keys 764/min"}
+{"timestamp": "2026-12-01T11:57:26Z", "service": "metrics", "host": "prometheus-0", "check": "scrape_slow", "severity": "info", "message": "Scrape of node-exporter took 5.8s"}
+{"timestamp": "2026-12-01T11:57:33Z", "service": "node", "host": "ip-10-0-3-34.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 89% for 10m"}
+{"timestamp": "2026-12-01T11:58:56Z", "service": "node", "host": "ip-10-0-1-13.ec2.internal", "check": "cpu_usage", "severity": "warning", "message": "CPU usage 92% for 10m"}
