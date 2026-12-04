@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 
 
@@ -13,3 +13,47 @@ class Alert:
     degraded: bool
     raw: str
     seq: int  # posición de entrada, desempata timestamps iguales
+
+
+SEVERITY_RANK = {"info": 0, "warning": 1, "high": 2, "critical": 3}
+
+
+@dataclass
+class Incident:
+    id: str = ""
+    alerts: list = field(default_factory=list)
+    status: str = "open"  # open | resolved | stale
+    severity: str = "SEV4"
+    severity_reason: str = ""
+    flapping: bool = False
+    summary: str = ""
+
+    @property
+    def services(self) -> list[str]:
+        return sorted({a.service for a in self.alerts})
+
+    @property
+    def hosts(self) -> list[str]:
+        return sorted({a.host for a in self.alerts})
+
+    @property
+    def first_seen(self):
+        return min(a.timestamp for a in self.alerts)
+
+    @property
+    def last_seen(self):
+        return max(a.timestamp for a in self.alerts)
+
+    @property
+    def alert_count(self) -> int:
+        return len(self.alerts)
+
+    @property
+    def max_severity(self) -> str:
+        return max((a.severity for a in self.alerts), key=SEVERITY_RANK.__getitem__)
+
+    @property
+    def duplicates(self) -> int:
+        from .engine import normalize_message
+        distinct = {(a.service, a.host, a.check, normalize_message(a.message)) for a in self.alerts}
+        return len(self.alerts) - len(distinct)
