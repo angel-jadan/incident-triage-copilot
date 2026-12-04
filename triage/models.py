@@ -4,7 +4,7 @@ from datetime import datetime
 
 @dataclass(frozen=True)
 class Alert:
-    timestamp: datetime  # siempre UTC, con tzinfo
+    timestamp: datetime  # always UTC, with tzinfo
     service: str
     host: str
     check: str
@@ -12,7 +12,7 @@ class Alert:
     message: str
     degraded: bool
     raw: str
-    seq: int  # posición de entrada, desempata timestamps iguales
+    seq: int  # input position, breaks ties between equal timestamps
 
 
 SEVERITY_RANK = {"ok": 0, "resolved": 0, "info": 0, "warning": 1, "high": 2, "critical": 3}
