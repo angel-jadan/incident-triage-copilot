@@ -4,6 +4,7 @@ import sys
 from .engine import build_incidents
 from .ingest import load_alerts
 from .summary import summarize
+from .text import plural
 
 
 def _load(path):
@@ -16,7 +17,7 @@ def _load(path):
 
 
 def _row(i):
-    return f"{i.id}  {i.severity}  {i.status:<8}  {','.join(i.services)}  ({i.alert_count} alerts){' FLAPPING' if i.flapping else ''}"
+    return f"{i.id}  {i.severity}  {i.status:<8}  {','.join(i.services)}  ({plural(i.alert_count, 'alert')}){' FLAPPING' if i.flapping else ''}"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -41,15 +42,15 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     if args.cmd == "ingest":
         dup = sum(i.duplicates for i in incidents)
-        print(f"{len(alerts)} alerts read, {sum(a.degraded for a in alerts)} degraded, "
-              f"{len(incidents)} incidents ({dup} duplicates collapsed)")
+        print(f"{plural(len(alerts), 'alert')} read, {sum(a.degraded for a in alerts)} degraded, "
+              f"{plural(len(incidents), 'incident')} ({plural(dup, 'duplicate')} collapsed)")
     elif args.cmd == "list":
         shown = [i for i in incidents if (not args.severity or i.severity == args.severity)
                  and (not args.service or args.service.lower() in i.services)
                  and (not args.status or i.status == args.status)]
         for i in sorted(shown, key=lambda i: (i.severity, i.first_seen)):
             print(_row(i))
-        print(f"{len(shown)} incidents")
+        print(plural(len(shown), "incident"))
     else:
         inc = next((i for i in incidents if i.id == args.id.upper()), None)
         if inc is None:
