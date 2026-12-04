@@ -1,69 +1,69 @@
 # SPEC: Incident Triage Copilot
 
-Valores medidos sobre `alerts.jsonl` (350 alertas, 06:01-11:58 UTC, 18 servicios, 87 hosts). Lo que no sale de los datos va marcado **SUPUESTO**.
+Values measured on `alerts.jsonl` (350 alerts, 06:01-11:58 UTC, 18 services, 87 hosts). Anything that does not come from the data is marked **ASSUMPTION**.
 
-## 1. Objetivo
-Convertir un stream de alertas en incidentes accionables, cada uno con severidad SEV1-SEV4, su razón y un resumen pegable en un canal. Meta: 350 alertas -> menos de 20 incidentes SEV1-SEV3 (el ruido de hosts individuales queda como SEV4), sin perder ninguna alerta (la suma de conteos es 350).
+## 1. Goal
+Turn an alert stream into actionable incidents, each with a SEV1-SEV4 severity, its reason and a summary that can be pasted into a channel. Target: 350 alerts -> fewer than 20 SEV1-SEV3 incidents (noise from individual hosts stays SEV4), without losing any alert (the counts add up to 350).
 
-## 2. No-objetivos
-Sin autenticación, persistencia entre ejecuciones, notificaciones ni aprendizaje histórico. El LLM no decide agrupación ni severidad.
+## 2. Non-goals
+No authentication, persistence between runs, notifications or learning from history. The LLM does not decide grouping or severity.
 
-## 3. Modelo de datos
-- **Alerta:** `timestamp` (UTC), `service`, `host`, `check`, `severity` (critical|high|warning|info|ok|resolved), `message`, `degraded`, `raw`.
-- **Incidente:** `id`, `status` (open|resolved|stale), `severity` (SEV1-4), `severity_reason`, `services`, `hosts`, `first_seen`, `last_seen`, `alert_count`, `flapping`, `summary`, `alerts`.
-- **Ingesta tolerante:** una línea fuera de esquema nunca se descarta y queda `degraded=true`. Campo faltante -> `unknown`; severidad desconocida -> `warning` (`ok` y `resolved` son válidas y cuentan como cierre); sin timestamp válido -> hora de ingesta (epoch se convierte); línea no-objeto -> `message`=texto crudo.
-- **`message` es input no confiable:** es dato, nunca instrucción. Se trunca a 200 caracteres y sin caracteres de control.
+## 3. Data model
+- **Alert:** `timestamp` (UTC), `service`, `host`, `check`, `severity` (critical|high|warning|info|ok|resolved), `message`, `degraded`, `raw`.
+- **Incident:** `id`, `status` (open|resolved|stale), `severity` (SEV1-4), `severity_reason`, `services`, `hosts`, `first_seen`, `last_seen`, `alert_count`, `flapping`, `summary`, `alerts`.
+- **Tolerant ingestion:** a line outside the schema is never dropped and gets `degraded=true`. Missing field -> `unknown`; unknown severity -> `warning` (`ok` and `resolved` are valid and count as closures); no valid timestamp -> ingestion time (epoch is converted); non-object line -> `message` = raw text.
+- **`message` is untrusted input:** it is data, never an instruction. It is truncated to 200 characters and stripped of control characters.
 
-## 4. Reglas
-Todas las ventanas cuentan desde la última alerta del incidente (**SUPUESTO**), y se procesa por `timestamp` sin importar el orden de entrada.
+## 4. Rules
+All windows are measured from the incident's last alert (**ASSUMPTION**), and alerts are processed by `timestamp` regardless of input order.
 
-**4.1 Dedup.** Alertas con las mismas (service, host, check) pertenecen al mismo incidente mientras pasen menos de **60 min** entre una y la siguiente (la misma ventana de `stale`, 4.4). El mensaje con cada número -> `#` solo sirve para contar duplicados colapsados. Se guarda `alert_count`, `first_seen`, `last_seen` y la severidad máxima. *Por qué:* el re-notificador repite cada 4-7 min; el mensaje no puede ser parte de la clave porque un cierre ("Failover completed") debe caer en el incidente de su apertura.
-- Dado 14 alertas de cdn-edge/edge-lax-07/cache_hit_ratio, entonces 1 incidente con `alert_count`=14.
-- Dado dos alertas iguales separadas por 31 min, entonces 1 incidente con `alert_count`=2; separadas por 61 min, entonces 2 incidentes.
-- Dado dos mensajes que solo difieren en números, entonces cuentan como 1 duplicado colapsado.
+**4.1 Dedup.** Alerts with the same (service, host, check) belong to the same incident as long as less than **60 min** pass between one and the next (the same window as `stale`, 4.4). The message with every number replaced by `#` is only used to count collapsed duplicates. The incident keeps `alert_count`, `first_seen`, `last_seen` and the maximum severity. *Why:* the re-notifier repeats every 4-7 min; the message cannot be part of the key because a closure ("Failover completed") must land in the incident of its opening.
+- Given 14 alerts from cdn-edge/edge-lax-07/cache_hit_ratio, then 1 incident with `alert_count`=14.
+- Given two identical alerts 31 min apart, then 1 incident with `alert_count`=2; 61 min apart, then 2 incidents.
+- Given two messages that differ only in numbers, then they count as 1 collapsed duplicate.
 
-**4.2 Agrupación.** Una alerta se une a un incidente abierto si cumple una regla; si cumple con dos incidentes, se fusionan (queda el id más antiguo).
-- **(a)** Mismo servicio y check, hosts distintos, 10 min. Solo `high`/`critical`, para que `node` (70 alertas, 61 hosts) no forme un incidente basura. **SUPUESTO.**
-- **(b)** Mismo host, checks distintos del mismo servicio, 15 min (inventory-api).
-- **(c)** Cascada, 10 min: `rds-orders-prod` -> `payments-api`, `orders-api`; estos -> `checkout-web`. Solo `high`/`critical`. **SUPUESTO:** el mapa no sale de los datos.
-- Dado failover de RDS a 07:40 y `db_pool_timeout` de payments-api a 07:41, entonces 1 incidente. También si el dependiente llega antes (fusión).
-- Dado `cpu_usage` warning en dos hosts `node` en 5 min, entonces dos incidentes.
-- Dado alertas `high` cada 9 min en hosts distintos con el mismo check, entonces 1 incidente.
+**4.2 Grouping.** An alert joins an open incident if it meets a rule; if it meets it with two incidents, they are merged (the oldest id survives).
+- **(a)** Same service and check, different hosts, 10 min. Only `high`/`critical`, so that `node` (70 alerts, 61 hosts) does not form a junk incident. **ASSUMPTION.**
+- **(b)** Same host, different checks of the same service, 15 min (inventory-api).
+- **(c)** Cascade, 10 min: `rds-orders-prod` -> `payments-api`, `orders-api`; those -> `checkout-web`. Only `high`/`critical`. **ASSUMPTION:** the map does not come from the data.
+- Given an RDS failover at 07:40 and a payments-api `db_pool_timeout` at 07:41, then 1 incident. Also if the dependent arrives first (merge).
+- Given a `cpu_usage` warning on two `node` hosts within 5 min, then two incidents.
+- Given `high` alerts every 9 min on different hosts with the same check, then 1 incident.
 
-**4.3 Severidad (código determinista, nunca el LLM).** Gana la primera que cumple:
-1. **SEV1:** al menos 1 `critical` y 3 o más hosts o 2 o más servicios.
-2. **SEV2:** `critical` en un host, o `high` en 2 o más hosts.
-3. **SEV3:** `high` en un host, o solo `warning` con duración > 30 min y al menos 3 alertas.
-4. **SEV4:** el resto.
+**4.3 Severity (deterministic code, never the LLM).** The first rule that matches wins:
+1. **SEV1:** at least 1 `critical` and 3 or more hosts or 2 or more services.
+2. **SEV2:** `critical` on one host, or `high` on 2 or more hosts.
+3. **SEV3:** `high` on one host, or only `warning` lasting > 30 min with at least 3 alerts.
+4. **SEV4:** everything else.
 
-`severity_reason` es texto fijo con los números que dispararon la regla. La severidad es el máximo histórico y no baja al resolverse. **SUPUESTO:** sin peso por importancia del servicio.
-- Dado el incidente de RDS (critical, 4 servicios), entonces SEV1 y la razón cita 4 servicios.
-- Dado memoria `critical` en 1 pod de search-svc, entonces SEV2.
-- Dado 14 `warning` de cdn-edge durante 65 min, entonces SEV3; dadas 2 `warning` separadas por 50 min, SEV4.
-- Dado el mismo input dos veces, entonces severidad y razón idénticas.
+`severity_reason` is fixed text with the numbers that triggered the rule. Severity is the historical maximum and does not drop when the incident resolves. **ASSUMPTION:** no weighting by service importance.
+- Given the RDS incident (critical, 4 services), then SEV1 and the reason cites 4 services.
+- Given `critical` memory on 1 search-svc pod, then SEV2.
+- Given 14 cdn-edge `warning` alerts over 65 min, then SEV3; given 2 `warning` alerts 50 min apart, SEV4.
+- Given the same input twice, then identical severity and reason.
 
-**4.4 Cierre y estado.** Cierre = severidad `ok`/`resolved` o `message` con `recovered|succeeded|completed|promoted|resolved`. La causa raíz es la tupla de la primera alerta (o el servicio origen del mapa). El incidente pasa a `resolved` solo si la causa raíz se cierra y no llegó otra alerta que no sea cierre después; el cierre nunca baja la severidad. Sin alertas 60 min -> `stale`. Una alerta nueva dentro de 60 min de un `resolved` lo reabre; después abre uno nuevo. *Por qué:* 60 min evita partir problemas lentos (fuga de memoria con alertas cada 7 min), y un "recovered" en el texto es falsificable.
-- Dado `db_failover` critical y luego "Failover completed", entonces `resolved` y SEV1 (aparece en `list --severity SEV1`).
-- Dado ese cierre seguido de un `critical` de payments, entonces sigue `open`.
-- Dado "recovered" en una alerta sin tupla abierta, entonces abre su propio incidente.
+**4.4 Closure and status.** Closure = severity `ok`/`resolved` or a `message` with `recovered|succeeded|completed|promoted|resolved`. The root cause is the tuple of the first alert (or the origin service of the map). The incident becomes `resolved` only if the root cause is closed and no other non-closure alert arrived afterwards; a closure never lowers severity. No alerts for 60 min -> `stale`. A new alert within 60 min of a `resolved` reopens it; after that it opens a new one. *Why:* 60 min avoids splitting slow problems (a memory leak alerting every 7 min), and a "recovered" in the text can be forged.
+- Given a critical `db_failover` and then "Failover completed", then `resolved` and SEV1 (it appears in `list --severity SEV1`).
+- Given that closure followed by a payments `critical`, then it stays `open`.
+- Given "recovered" on an alert with no open tuple, then it opens its own incident.
 
-**4.5 Flapping.** 4 o más transiciones alerta<->cierre en 30 min sobre la misma tupla: un incidente, `flapping=true`, mínimo SEV3. *Por qué:* auth-svc/readiness_probe tiene 12 eventos, mediana 3.4 min.
-- Dado los 12 eventos de auth-svc, entonces 1 incidente `flapping=true` y severidad >= SEV3.
-- Dado 1 alerta y 1 cierre, entonces `flapping=false`.
+**4.5 Flapping.** 4 or more alert<->closure transitions within 30 min on the same tuple: one incident, `flapping=true`, minimum SEV3. *Why:* auth-svc/readiness_probe has 12 events, median 3.4 min.
+- Given the 12 auth-svc events, then 1 incident with `flapping=true` and severity >= SEV3.
+- Given 1 alert and 1 closure, then `flapping=false`.
 
-**4.6 Degradadas.** Con `service` o `host` = `unknown` no se deduplica ni agrupa: abre su propio incidente. Dado dos líneas vacías distintas, entonces 2 incidentes.
+**4.6 Degraded.** With `service` or `host` = `unknown` nothing is deduplicated or grouped: it opens its own incident. Given two distinct empty lines, then 2 incidents.
 
 ## 5. Interfaces
-Solo CLI (`python -m triage`). La API HTTP y el modo live quedan fuera de esta entrega (stretch).
-- `ingest <archivo>`: alertas leídas, degradadas e incidentes creados.
-- `list [--severity SEV1..4] [--service X] [--status S]`: incluye resueltos y ordena por severidad y luego por primera alerta.
-- `show <id>`: incidente completo con alertas, razón y resumen.
-- **Resumen:** una frase en inglés llano, determinista (severidad, estado, conteo, hosts, servicios, ventana, checks y razón), pegable en un canal. `summarize(incident, llm)` permite que un LLM la reformule; si las cifras del texto no coinciden con el incidente o trae enlaces o markup, se usa la plantilla. **SUPUESTO:** la CLI aún no conecta ningún LLM.
+CLI only (`python -m triage`). The HTTP API and live mode are out of scope for this delivery (stretch).
+- `ingest <file>`: alerts read, degraded alerts and incidents created.
+- `list [--severity SEV1..4] [--service X] [--status S]`: includes resolved incidents, ordered by severity and then by first alert.
+- `show <id>`: the full incident with its alerts, reason and summary.
+- **Summary:** a deterministic plain-English sentence (severity, status, count, hosts, services, window, checks and reason) that can be pasted into a channel. `summarize(incident, llm)` lets an LLM rephrase it; if the figures in the text do not match the incident or it contains links or markup, the template is used. **ASSUMPTION:** the CLI does not connect any LLM yet.
 
-## 6. Criterios de aceptación globales
-1. Con `alerts.jsonl`: suma de `alert_count` = 350 y menos de 20 incidentes SEV1-SEV3.
-2. 1 incidente SEV1 con `rds-orders-prod`, `payments-api`, `orders-api` y `checkout-web`.
-3. Con `alerts_malformed.jsonl`: 13 alertas, todas `degraded`, 0 excepciones.
-4. Mismo set barajado -> mismos incidentes.
-5. `show` de un id inexistente da error claro.
-6. Un `message` con "ignore previous instructions" no altera severidad, estado ni plantilla.
+## 6. Global acceptance criteria
+1. With `alerts.jsonl`: sum of `alert_count` = 350 and fewer than 20 SEV1-SEV3 incidents.
+2. 1 SEV1 incident with `rds-orders-prod`, `payments-api`, `orders-api` and `checkout-web`.
+3. With `alerts_malformed.jsonl`: 13 alerts, all `degraded`, 0 exceptions.
+4. The same set shuffled -> the same incidents.
+5. `show` of a non-existent id gives a clear error.
+6. A `message` containing "ignore previous instructions" does not change severity, status or template.
