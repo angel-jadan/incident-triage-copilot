@@ -9,7 +9,7 @@ MAX_LLM_CHARS = 500
 
 
 def template_summary(incident: Incident) -> str:
-    """Resumen determinista. No incluye `message`: es input no confiable."""
+    """Deterministic summary. It never includes `message`: it is untrusted input."""
     minutes = round((incident.last_seen - incident.first_seen).total_seconds() / 60)
     flap = ", flapping" if incident.flapping else ""
     checks = sorted({a.check for a in incident.alerts})
@@ -20,13 +20,13 @@ def template_summary(incident: Incident) -> str:
 
 
 def summarize(incident: Incident, llm: Callable[[str], str] | None = None) -> str:
-    """Plantilla; si hay `llm` solo la reformula y se descarta si inventa cifras o mete enlaces/markup."""
+    """Template; with `llm` it only rephrases it, and the result is dropped if it invents figures or adds links/markup."""
     base = template_summary(incident)
     if llm is None:
         return base
     try:
         text = llm(base)
-    except Exception:  # cualquier fallo del LLM cae a la plantilla
+    except Exception:  # any LLM failure falls back to the template
         return base
     allowed = set(_INT.findall(base))
     if (not isinstance(text, str) or len(text) > MAX_LLM_CHARS or _FORBIDDEN.search(text)
