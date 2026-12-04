@@ -25,3 +25,7 @@ def test_normalize_message():
     assert normalize_message("Disk at 95%") == "Disk at #%"
     assert normalize_message("p99 12.5ms") == "p# #ms"
     assert normalize_message("1234567890" * 500) == "#"
+
+
+def test_same_alert_61_min_apart_is_two_incidents():
+    assert len(build_incidents([alert(0), alert(61)])) == 2
