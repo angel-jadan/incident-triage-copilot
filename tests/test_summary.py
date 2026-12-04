@@ -11,13 +11,13 @@ def incident(message="boom"):
 
 def test_template_contains_severity_services_count_window_reason():
     t = template_summary(incident())
-    for part in ("SEV1", "payments-api", "rds-orders-prod", "3 alertas", "2 hosts", "25 min", "3 critical alerts across 2 hosts and 2 services"):
+    for part in ("SEV1", "payments-api", "rds-orders-prod", "3 alerts", "2 hosts", "25 min", "failover, t", "3 critical alerts across 2 hosts and 2 services"):
         assert part in t, part
 
 
 def test_llm_rephrase_with_same_figures_is_used():
     inc = incident()
-    assert summarize(inc, llm=lambda p: "Caída SEV1 en payments-api y rds-orders-prod, 2 hosts, 25 min.") != template_summary(inc)
+    assert summarize(inc, llm=lambda p: "Outage SEV1 in payments-api and rds-orders-prod, 2 hosts, 25 min.") != template_summary(inc)
 
 
 def test_llm_inventing_a_number_falls_back_to_template():

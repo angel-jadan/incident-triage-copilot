@@ -11,10 +11,12 @@ MAX_LLM_CHARS = 500
 def template_summary(incident: Incident) -> str:
     """Resumen determinista. No incluye `message`: es input no confiable."""
     minutes = round((incident.last_seen - incident.first_seen).total_seconds() / 60)
-    flap = " [FLAPPING]" if incident.flapping else ""
-    return (f"[{incident.severity}] {incident.id} ({incident.status}){flap}: {', '.join(incident.services)} | "
-            f"{len(incident.hosts)} hosts | {incident.alert_count} alertas | "
-            f"{incident.first_seen:%H:%M}-{incident.last_seen:%H:%M} UTC ({minutes} min) | {incident.severity_reason}")
+    flap = ", flapping" if incident.flapping else ""
+    checks = sorted({a.check for a in incident.alerts})
+    shown = ", ".join(checks[:5]) + (f" and {len(checks) - 5} more" if len(checks) > 5 else "")
+    return (f"{incident.severity} incident {incident.id} ({incident.status}{flap}): {incident.alert_count} alerts on "
+            f"{len(incident.hosts)} hosts in {', '.join(incident.services)} between {incident.first_seen:%H:%M} and "
+            f"{incident.last_seen:%H:%M} UTC ({minutes} min). Checks: {shown}. Why {incident.severity}: {incident.severity_reason}.")
 
 
 def summarize(incident: Incident, llm: Callable[[str], str] | None = None) -> str:

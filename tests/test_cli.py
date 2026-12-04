@@ -75,7 +75,7 @@ def test_show_rds_includes_alerts_reason_summary(tmp_path, capsys):
     f = write(tmp_path, RESOLVED_SEV1)
     assert main(["show", f, "INC-001"]) == 0
     out = capsys.readouterr().out
-    assert "Razón:" in out and "Failover completed" in out and "[SEV1] INC-001" in out
+    assert "Razón:" in out and "Failover completed" in out and "SEV1 incident INC-001" in out
 
 
 def test_module_entrypoint_runs():
