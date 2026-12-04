@@ -320,3 +320,8 @@ def test_unexpected_failure_is_500_without_a_traceback(loaded, monkeypatch):
     monkeypatch.setattr(sessions, "load", boom)
     r = loaded.get("/incidents", headers=AUTH)
     assert is_error(r, 500, "internal_error") and "secret" not in r.text and "Traceback" not in r.text
+
+
+def test_sample_key_matches_env_example():
+    lines = open(".env.example", encoding="utf-8").read().splitlines()
+    assert f"API_KEYS={SAMPLE_KEY}" in lines
