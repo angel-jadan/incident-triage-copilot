@@ -386,3 +386,20 @@ def test_app_refuses_to_start_without_a_writable_data_dir(tmp_path):
     with pytest.raises(ValueError) as e:
         make_client(tmp_path / "missing")
     assert "DATA_DIR" in str(e.value)
+
+
+@pytest.mark.parametrize("path", ["/incidents/", "/incidents/counts/", "/health/", "/alerts/"])
+def test_trailing_slash_is_not_found_and_never_a_redirect(client, path):
+    assert is_error(client.get(path, follow_redirects=False), 404, "not_found")
+
+
+def test_invalid_filter_is_422_even_without_a_session(client):
+    assert is_error(client.get("/incidents?severity=SEV9", headers=AUTH), 422, "invalid_filter")
+
+
+def test_unexpected_failure_logs_the_error_type_but_not_its_message(loaded, monkeypatch, caplog):
+    def boom(*a):
+        raise RuntimeError("secret detail")
+    monkeypatch.setattr(sessions, "load", boom)
+    loaded.get("/incidents", headers=AUTH)
+    assert "RuntimeError" in caplog.text and "secret detail" not in caplog.text

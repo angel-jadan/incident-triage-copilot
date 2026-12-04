@@ -83,6 +83,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     if settings.sample_key_active:
         log.warning("the public sample API key is active: use it only for the local demo")
     app = FastAPI(title="Incident Triage Copilot", docs_url=None, redoc_url=None, openapi_url=None)
+    app.router.redirect_slashes = False  # "/incidents/" is not_found, never a redirect outside the error format
 
     # One error format for every failure, FastAPI's own included; details never echo client input.
     @app.exception_handler(ApiError)
@@ -100,7 +101,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.exception_handler(Exception)
     async def _internal_error(request: Request, e: Exception):
-        log.exception("unhandled error")
+        # Only the type: a message or traceback can carry a session digest or client input.
+        log.error("unhandled error: %s", type(e).__name__)
         return _error(500, "internal_error", "internal error")
 
     def session(x_api_key: str | None = Header(default=None)) -> str:
@@ -166,13 +168,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # Sync handlers run in the thread pool, so rebuilding incidents does not block the event loop.
     @app.get("/incidents")
-    def list_incidents(severity: str = "", service: str = "", status: str = "",
-                       incidents: list[Incident] = Depends(incidents_of)):
+    def list_incidents(severity: str = "", service: str = "", status: str = "", digest: str = Depends(session)):
         severity = severity.upper()
-        if severity and severity not in SEVERITIES:
+        if severity and severity not in SEVERITIES:  # a bad filter is 422 whether or not a session exists
             raise ApiError(422, "invalid_filter", "severity must be one of SEV1, SEV2, SEV3, SEV4")
         if status and status not in STATUSES:
             raise ApiError(422, "invalid_filter", "status must be one of open, resolved, stale")
+        incidents = incidents_of(digest)
         shown = [i for i in incidents if (not severity or i.severity == severity)
                  and (not service or service.lower() in i.services)
                  and (not status or i.status == status)]
