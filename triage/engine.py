@@ -89,7 +89,8 @@ def _joins(a: Alert, inc: Incident) -> bool:
 
 def build_incidents(alerts: list[Alert]) -> list[Incident]:
     incidents: list[Incident] = []
-    for a in sorted(alerts, key=lambda a: (a.timestamp, a.seq)):
+    # ties on timestamp are broken by content, so ids never depend on input line order; seq is the last resort
+    for a in sorted(alerts, key=lambda a: (a.timestamp, a.service, a.host, a.check, a.severity, a.message, a.seq)):
         if a.degraded and "unknown" in (a.service, a.host):
             incidents.append(Incident(alerts=[a]))  # SPEC 4.6: never deduplicated or grouped
             continue

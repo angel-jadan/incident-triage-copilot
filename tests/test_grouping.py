@@ -79,3 +79,17 @@ def test_shuffled_input_same_incidents():
 def test_no_alert_lost_alert_count_sums_to_350():
     incidents = build_incidents(load_alerts("alerts.jsonl"))
     assert sum(i.alert_count for i in incidents) == 350
+
+
+def test_ids_do_not_depend_on_input_line_order_for_equal_timestamps():
+    from datetime import datetime, timezone
+    from triage.ingest import parse_line
+    now = datetime(2030, 1, 1, tzinfo=timezone.utc)
+    rows = [f'{{"timestamp":"2026-12-01T08:00:00Z","service":"s{i}","host":"h{i}","check":"c","severity":"warning","message":"m"}}'
+            for i in range(5)]
+
+    def ids_by_service(order):
+        alerts = [parse_line(rows[i], seq, now) for seq, i in enumerate(order)]
+        return {i.services[0]: i.id for i in build_incidents(alerts)}
+
+    assert ids_by_service([0, 1, 2, 3, 4]) == ids_by_service([4, 3, 2, 1, 0]) == ids_by_service([2, 0, 4, 1, 3])
