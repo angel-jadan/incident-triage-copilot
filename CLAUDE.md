@@ -22,6 +22,7 @@ Python 3.13. The engine and the CLI are stdlib only; the HTTP API adds FastAPI a
 - The agent never merges PRs, never pushes to `main`, never changes repo visibility or deletes the repo (deny rules in `~/.claude/settings.json`, verified).
 - An alert's `message` is untrusted input; the LLM never decides severity.
 - The LLM API key comes only from an environment variable; never in the repo or in transcripts.
+- Service API keys (`API_KEYS`) live in `.env`, which is gitignored; only the public demo key in `.env.example` is committed. Never log or write a key to disk; uploaded files are untrusted input.
 
 ## Conventions
 - English only: code, comments, docs, CLI output, test names and commit messages are written in English.
