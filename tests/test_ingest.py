@@ -94,3 +94,23 @@ def test_synthetic_timestamp_flagged_for_missing_invalid_and_non_json():
 def test_real_timestamp_not_flagged_including_converted_epoch():
     assert not parse_line(line(), 0, NOW).ts_synthetic
     assert not parse_line(line(timestamp=1796115600), 0, NOW).ts_synthetic
+
+
+def test_blank_lines_inside_file_are_degraded_alerts(tmp_path):
+    f = tmp_path / "a.jsonl"
+    f.write_text(line() + "\n\n\n" + line(host="h2") + "\n", encoding="utf-8")
+    alerts = load_alerts(str(f), NOW)
+    assert len(alerts) == 4 and sum(a.degraded for a in alerts) == 2
+
+
+def test_trailing_blank_lines_are_ignored(tmp_path):
+    f = tmp_path / "a.jsonl"
+    f.write_text(line() + "\n\n\n", encoding="utf-8")
+    assert len(load_alerts(str(f), NOW)) == 1
+
+
+def test_two_blank_lines_give_two_incidents(tmp_path):
+    from triage.engine import build_incidents
+    f = tmp_path / "a.jsonl"
+    f.write_text("\n\n" + line() + "\n", encoding="utf-8")
+    assert len(build_incidents(load_alerts(str(f), NOW))) == 3
