@@ -3,7 +3,7 @@
 Valores medidos sobre `alerts.jsonl` (350 alertas, 06:01-11:58 UTC, 18 servicios, 87 hosts). Lo que no sale de los datos va marcado **SUPUESTO**.
 
 ## 1. Objetivo
-Convertir un stream de alertas en incidentes accionables, cada uno con severidad SEV1-SEV4, su razón y un resumen pegable en un canal. Meta: 350 alertas -> menos de 60 incidentes, sin perder ninguna (la suma de conteos es 350).
+Convertir un stream de alertas en incidentes accionables, cada uno con severidad SEV1-SEV4, su razón y un resumen pegable en un canal. Meta: 350 alertas -> menos de 20 incidentes SEV1-SEV3 (el ruido de hosts individuales queda como SEV4), sin perder ninguna alerta (la suma de conteos es 350).
 
 ## 2. No-objetivos
 Sin autenticación, persistencia entre ejecuciones, notificaciones ni aprendizaje histórico. El LLM no decide agrupación ni severidad.
@@ -60,7 +60,7 @@ CLI y API HTTP equivalente (el stack se decide en el plan):
 - **Resumen:** plantilla determinista (severidad, servicios, hosts, conteo, ventana, razón). Un LLM solo puede reformularla; si las cifras del texto no coinciden con el incidente, se usa la plantilla.
 
 ## 6. Criterios de aceptación globales
-1. Con `alerts.jsonl`: suma de `alert_count` = 350 y menos de 60 incidentes.
+1. Con `alerts.jsonl`: suma de `alert_count` = 350 y menos de 20 incidentes SEV1-SEV3.
 2. 1 incidente SEV1 con `rds-orders-prod`, `payments-api`, `orders-api` y `checkout-web`.
 3. Con `alerts_malformed.jsonl`: 13 alertas, todas `degraded`, 0 excepciones.
 4. Mismo set barajado -> mismos incidentes.
