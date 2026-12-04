@@ -35,6 +35,12 @@ def test_list_severity_lowercase_accepted(capsys):
     assert "SEV1" in capsys.readouterr().out
 
 
+def test_list_orders_by_severity_first(capsys):
+    assert main(["list", "alerts.jsonl"]) == 0
+    sevs = [l.split()[1] for l in capsys.readouterr().out.splitlines() if l.startswith("INC-")]
+    assert sevs == sorted(sevs) and sevs[0] == "SEV1"
+
+
 def test_list_filter_by_service(capsys):
     assert main(["list", "alerts.jsonl", "--service", "cdn-edge"]) == 0
     out = capsys.readouterr().out

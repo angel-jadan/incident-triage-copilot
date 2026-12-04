@@ -47,7 +47,7 @@ def main(argv: list[str] | None = None) -> int:
         shown = [i for i in incidents if (not args.severity or i.severity == args.severity)
                  and (not args.service or args.service.lower() in i.services)
                  and (not args.status or i.status == args.status)]
-        for i in shown:
+        for i in sorted(shown, key=lambda i: (i.severity, i.first_seen)):
             print(_row(i))
         print(f"{len(shown)} incidentes")
     else:
