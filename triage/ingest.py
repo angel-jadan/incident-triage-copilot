@@ -25,33 +25,42 @@ def _parse_time(value) -> datetime | None:
 
 
 def parse_line(line: str, seq: int, ingest_time: datetime) -> Alert:
+    """Never drops a line: anything outside the schema becomes a degraded alert with its reasons (SPEC 5.2)."""
     raw = line.rstrip("\n")
-    try:
-        data = json.loads(raw)
-    except (ValueError, RecursionError):  # RecursionError: absurdly nested JSON
-        data = None
-    if not isinstance(data, dict):
-        return Alert(ingest_time, "unknown", "unknown", "unknown", "warning", _clean(raw), True, raw, seq, True)
+    reason = None
+    if not raw.strip():
+        reason = "blank_line"
+    else:
+        try:
+            data = json.loads(raw)
+            if not isinstance(data, dict):
+                reason = "not_an_object"
+        except (ValueError, RecursionError):  # RecursionError: absurdly nested JSON
+            reason = "invalid_json"
+    if reason:
+        return Alert(ingest_time, "unknown", "unknown", "unknown", "warning", _clean(raw), True, raw, seq, True, (reason,))
 
-    degraded = set(data) - set(FIELDS) != set()  # extra fields
+    reasons = ["extra_fields"] if set(data) - set(FIELDS) else []
     text = {}
     for f in FIELDS[1:]:
         v = data.get(f)
         v = _clean(v).strip() if isinstance(v, str) else ""  # control chars never reach list/show/summary
-        if v:
-            text[f] = v
-        else:
-            text[f], degraded = "unknown", True
+        if not v:
+            reasons.append(f"missing_field:{f}")
+        text[f] = v or "unknown"
     ts = _parse_time(data.get("timestamp"))
     synthetic = ts is None
-    if ts is None or not isinstance(data.get("timestamp"), str):
-        degraded = True  # a numeric epoch is converted but stays degraded
-        ts = ts or ingest_time
+    if synthetic:
+        reasons.append("invalid_timestamp")
+    elif not isinstance(data["timestamp"], str):
+        reasons.append("numeric_timestamp")  # a numeric epoch is converted but stays degraded
     severity = text["severity"].lower()
     if severity not in SEVERITIES:
-        severity, degraded = "warning", True
-    return Alert(ts, text["service"].lower(), text["host"].lower(), text["check"].lower(), severity,
-                 _clean(text["message"]) if text["message"] != "unknown" else "unknown", degraded, raw, seq, synthetic)
+        if "missing_field:severity" not in reasons:
+            reasons.append("unknown_severity")
+        severity = "warning"
+    return Alert(ts or ingest_time, text["service"].lower(), text["host"].lower(), text["check"].lower(), severity,
+                 text["message"], bool(reasons), raw, seq, synthetic, tuple(reasons))
 
 
 def load_alerts(path: str, ingest_time: datetime | None = None) -> list[Alert]:

@@ -129,3 +129,68 @@ def test_control_chars_stripped_from_service_host_and_check():
 def test_field_made_only_of_control_chars_becomes_unknown_and_degraded():
     a = parse_line(line(host="\x00\x07"), 0, NOW)
     assert a.host == "unknown" and a.degraded
+
+
+def reasons(text):
+    return parse_line(text, 0, NOW).reasons
+
+
+def test_valid_line_has_no_reasons():
+    assert reasons(line()) == ()
+
+
+def test_blank_line_reason_is_checked_before_parsing():
+    assert reasons("") == ("blank_line",)
+    assert reasons("   \t") == ("blank_line",)
+
+
+def test_non_json_and_nested_json_reason_is_invalid_json():
+    assert reasons("this is not json") == ("invalid_json",)
+    assert reasons("[" * 100000 + "]" * 100000) == ("invalid_json",)
+
+
+def test_json_that_is_not_an_object_reason():
+    assert reasons("[]") == ("not_an_object",)
+    assert reasons("null") == ("not_an_object",)
+
+
+def test_extra_fields_reason():
+    assert reasons(line(trace_id="abc")) == ("extra_fields",)
+
+
+def test_missing_blank_non_string_and_control_only_fields_are_missing_field():
+    d = dict(FULL)
+    del d["host"]
+    assert reasons(json.dumps(d)) == ("missing_field:host",)
+    assert reasons(line(service="  ")) == ("missing_field:service",)
+    assert reasons(line(check=123)) == ("missing_field:check",)
+    assert reasons(line(message="\x00\x07")) == ("missing_field:message",)
+
+
+def test_missing_severity_is_not_also_unknown_severity():
+    d = dict(FULL)
+    del d["severity"]
+    assert reasons(json.dumps(d)) == ("missing_field:severity",)
+
+
+def test_unknown_severity_reason_only_for_a_present_string():
+    assert reasons(line(severity="SEV-HIGH")) == ("unknown_severity",)
+    assert reasons(line(severity="unknown")) == ("unknown_severity",)
+
+
+def test_timestamp_reasons():
+    assert reasons(line(timestamp=1796115600)) == ("numeric_timestamp",)
+    assert reasons(line(timestamp=None)) == ("invalid_timestamp",)
+    assert reasons(line(timestamp="yesterday at three")) == ("invalid_timestamp",)
+
+
+def test_several_reasons_come_in_table_order():
+    text = json.dumps({"timestamp": 1796115600, "service": "svc", "severity": "bogus", "message": "m", "extra": 1})
+    assert reasons(text) == ("extra_fields", "missing_field:host", "missing_field:check",
+                             "numeric_timestamp", "unknown_severity")
+
+
+def test_every_degraded_alert_has_a_reason_and_no_other_has_one():
+    for path in ("alerts.jsonl", "alerts_malformed.jsonl"):
+        for a in load_alerts(path, NOW):
+            assert bool(a.reasons) == a.degraded, (path, a.seq)
