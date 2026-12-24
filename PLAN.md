@@ -163,13 +163,14 @@ Branch: `feat/engine` from `main`. One commit per task, Conventional Commits mes
 - Every alert-derived string is untrusted data; severity, status, reason and summary come only from the engine.
 
 ### Tasks
-- [ ] **T17 Spec first.** SPEC 5.5 and criteria 22-27.
-- [ ] **T18 Dependency.** `requirements-mcp.txt` with `mcp==2.4.1`, included by `requirements-dev.txt`.
-- [ ] **T19 Shared views.** `triage/views.py`: `SEVERITIES`, `STATUSES`, `select(incidents, severity, service, status)`, `brief`, `detail`, `report`; `api` and `cli` use them. The existing API and CLI tests pass unchanged.
-- [ ] **T20 Server.** `triage/mcp_server.py`: `build_server(path) -> MCPServer` with `list_incidents`, `get_incident`, `ingest_stats`. Tests in `tests/test_mcp.py` drive it through the SDK's in-process client (criteria 22-26).
-- [ ] **T21 CLI entry.** `python -m triage mcp FILE`; exit 2 for an unreadable file or a missing package (criterion 27).
-- [ ] **T22 Registration and docs.** `.mcp.json`, README, CLAUDE.md.
+- [x] **T17 Spec first.** SPEC 5.5 and criteria 22-27.
+- [x] **T18 Dependency.** `requirements-mcp.txt` with `mcp==2.4.1`, included by `requirements-dev.txt`.
+- [x] **T19 Shared views.** `triage/views.py`: `SEVERITIES`, `STATUSES`, `select(incidents, severity, service, status)`, `brief`, `detail`, `report`; `api` and `cli` use them. The existing API and CLI tests pass unchanged.
+- [x] **T20 Server.** `triage/mcp_server.py`: `build_server(path) -> MCPServer` with `list_incidents`, `get_incident`, `ingest_stats`. Tests in `tests/test_mcp.py` drive it through the SDK's in-process client (criteria 22-26).
+- [x] **T21 CLI entry.** `python -m triage mcp FILE`; exit 2 for an unreadable file or a missing package (criterion 27).
+- [x] **T22 Registration and docs.** `.mcp.json`, README, CLAUDE.md.
 
 ### Verification (Phase 3)
-- `python -m pytest`.
-- Manual: start the real process over stdio with the command of `.mcp.json` and call the three tools.
+- `python -m pytest`: 232 passed (218 before this phase; the API and CLI tests pass unchanged after the `views` refactor).
+- Manual: `python -m triage mcp alerts.jsonl` started as a real process by the SDK's stdio client: protocol `2026-07-28`, three tools, `ingest_stats` 350/0/87/241, `list_incidents(severity=sev1)` gives INC-030 with 54 alerts, `get_incident(INC-999)` is a tool error.
+- Not verified: the server inside Claude Code through `.mcp.json` (the implementing agent cannot attach a server to its own session).
