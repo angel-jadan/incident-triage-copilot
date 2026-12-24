@@ -34,6 +34,17 @@ The project rule is a failing test before the code. For the API settings (`3e303
 ## 10. A helper script corrupted the code it was writing
 Claude edited `ingest.py` through a shell script, and the shell turned the two characters `\n` inside a string into a real line break. The file no longer parsed and the whole suite failed to load (6 collection errors). It was the second time in the project: an earlier script had turned a regex `\b` into a backspace character. The fix was to make such edits with the file-editing tool and to scan for control characters before each commit.
 
+## 11. The MCP interview ran against a stale branch
+The session started in the main clone, which was still on `feat/engine`, already merged. Claude explored that checkout and asked eight design questions on the premise that there was "no HTTP API and no persistence", while `main` already had the API, sessions and Docker (PRs #3 and #4). It noticed only when it listed the pull requests to propose a branch. Three decisions (data source, snapshot, transport) had to be reopened, and one recommendation changed for the better: the "truncate and clean the message" work already existed in ingest. Lesson: `git fetch` and compare with `origin/main` before the first question, not before the first commit.
+
+## 12. Two things about the SDK that Claude did not know
+Claude recommended a hand-written JSON-RPC server; Angel chose the official SDK. Its version 2 is not the one Claude remembered: `FastMCP` is gone (`MCPServer`), and model fields are snake_case. Claude read the installed package instead of writing from memory, and still got one thing wrong: tools annotated `-> dict` returned no structured result, so 9 of the first 12 tests failed until the annotation became `dict[str, Any]`. A second surprise came from the tests themselves: blocking `mcp` in `sys.modules` to simulate a missing package passed alone and failed in the full suite, because an earlier test had already imported the submodules.
+
+## 13. The spec promised more than the code does about injection
+The first version of criterion 25 said planted text "appears only in its own fields". That is true for `message` and false for `service` and `check`, which the summary template names. The test had been written to avoid asserting it. A review before the pull request caught both; the criterion and the test now state the real behaviour, and the spec lists what the cleaning does not remove. Same review: the shipped `.mcp.json` had never been run as written. Its bare `python` has no `mcp` package on this machine unless the environment is active; Claude switched to `.venv/Scripts/python`, launched it, and it failed (Windows resolves a relative command against the client's directory). It went back to `python` with the requirement written down, and that form was launched and answered.
+
+**MCP phase (2026-12-24):** start and finish times to be filled in by Angel; the PRD is issue #5.
+
 ## Pull requests
 All work reached `main` through pull requests opened by Claude and merged by Angel; the agent never merges.
 
