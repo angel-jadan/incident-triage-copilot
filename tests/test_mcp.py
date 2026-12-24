@@ -140,8 +140,9 @@ def test_injected_text_stays_in_its_fields_and_changes_nothing(tmp_path):
     alert = dirty["alerts"][0]
     assert INJECTION in alert["message"] and len(alert["message"]) == 200
     assert INJECTION not in dirty["severity_reason"]
-    # the summary is the template: it names the service and the check, and never the message
-    assert alert["message"] not in dirty["summary"] and dirty["summary"].startswith(f"{dirty['severity']} incident INC-001")
+    # The summary is the template: never the message, and the planted text only as the service and check names.
+    assert alert["message"] not in dirty["summary"] and "AAAA" not in dirty["summary"]
+    assert dirty["summary"] == clean["summary"].replace("svc x", f"svc {INJECTION.lower()}").replace("check x", f"check {INJECTION.lower()}")  # names are lowercased
 
 
 def test_snapshot_ignores_later_changes_to_the_file(tmp_path):
