@@ -17,6 +17,24 @@ def _load(path):
     return alerts, build_incidents(alerts)
 
 
+def _serve(path) -> int:
+    """Run the MCP server over stdio until the client closes it (SPEC 5.5)."""
+    try:
+        from .mcp_server import build_server  # the only command that needs the mcp package
+    except ModuleNotFoundError as e:
+        if (e.name or "").split(".")[0] != "mcp":
+            raise
+        print("error: the MCP server needs the mcp package: python -m pip install -r requirements-mcp.txt", file=sys.stderr)
+        return 2
+    try:
+        server = build_server(path)
+    except OSError as e:
+        print(f"error: could not read {path}: {e.strerror}", file=sys.stderr)
+        return 2
+    server.run("stdio")
+    return 0
+
+
 def _row(i):
     return f"{i.id}  {i.severity}  {i.status:<8}  {','.join(i.services)}  ({plural(i.alert_count, 'alert')}){' FLAPPING' if i.flapping else ''}"
 
@@ -33,7 +51,10 @@ def main(argv: list[str] | None = None) -> int:
     sh = sub.add_parser("show", help="show one incident with its alerts")
     sh.add_argument("file")
     sh.add_argument("id")
+    sub.add_parser("mcp", help="serve the incidents of a file to an MCP client over stdio").add_argument("file")
     args = p.parse_args(argv)
+    if args.cmd == "mcp":
+        return _serve(args.file)  # before stdout is touched: it belongs to the protocol
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")  # an odd message must not crash the output
