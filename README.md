@@ -120,7 +120,7 @@ curl -s -H "X-API-Key: demo-key-local-only-0123456789abcdef" "http://127.0.0.1:8
 `python -m triage mcp FILE` lets Claude query the incidents of one alerts file. It is a local process that talks over standard input/output: no port, no key, nothing is written. It needs the `mcp` package (`python -m pip install -r requirements-mcp.txt`; `requirements-dev.txt` already includes it). The other commands do not.
 
 ### Run
-The repository ships [.mcp.json](.mcp.json), which registers the server for Claude Code with `alerts.jsonl`. Start Claude Code in the repository root from a shell where the environment is active (so `python` is the one with `mcp` installed), approve the `incident-triage` server and ask, for example, "which incidents are SEV1?". To register it by hand, or with another file:
+The repository ships [.mcp.json](.mcp.json), which registers the server for Claude Code with `alerts.jsonl`. Its command is `python`, so start Claude Code in the repository root from a shell where the environment is active (otherwise the server exits asking for `requirements-mcp.txt`), approve the `incident-triage` server and ask, for example, "which incidents are SEV1?". To register it by hand, or with another file:
 ```
 claude mcp add incident-triage -- python -m triage mcp alerts.jsonl
 ```
@@ -137,8 +137,8 @@ All three are read-only and return the same JSON as the HTTP API.
 
 ### Rules
 - **One file, read once.** The path is fixed when the server starts and no tool takes a path. The file is read at start and every answer comes from that snapshot, so an id names the same incident for the whole conversation. Restart the server to see new alerts.
-- **Errors** are tool errors with a fixed text (`incident INC-999 does not exist`, `invalid incident id`, `severity must be one of ...`, `status must be one of ...`), never an empty result.
-- **Alert text is untrusted.** `message`, `service`, `host` and `check` come from the monitored systems and reach the model. They are returned only as data fields, cleaned and capped as described in [Input format](#input-format), and the tool descriptions say so; severity, status, reason and summary come only from the engine. This lowers the risk of prompt injection and does not remove it: the cleaning keeps Unicode separators, bidirectional controls and zero-width characters, and no cleaning guarantees that a model ignores instructions inside data.
+- **Errors** are tool errors that contain a fixed text (`incident INC-999 does not exist`, `invalid incident id`, `severity must be one of ...`, `status must be one of ...`), never an empty result. An argument with an unknown name is ignored by the SDK, so a misspelled filter name returns the unfiltered list.
+- **Alert text is untrusted.** `message`, `service`, `host` and `check` come from the monitored systems and reach the model. They are returned only as data fields, cleaned and capped as described in [Input format](#input-format), and the tool descriptions say so; severity, status and reason come only from the engine, and the summary never repeats `message` (it does name the services and checks). This lowers the risk of prompt injection and does not remove it: the cleaning keeps Unicode separators, bidirectional controls and zero-width characters, and no cleaning guarantees that a model ignores instructions inside data.
 
 ## Input format
 One JSON object per line:
