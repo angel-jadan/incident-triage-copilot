@@ -54,3 +54,4 @@ All work reached `main` through pull requests opened by Claude and merged by Ang
 | [#2](https://github.com/angel-jadan/incident-triage-copilot/pull/2) | fix: use singular forms for counts of one in output | `feat/engine` |
 | [#3](https://github.com/angel-jadan/incident-triage-copilot/pull/3) | feat(api): add HTTP API, 24 h sessions and Docker Compose | `feat/api` |
 | [#4](https://github.com/angel-jadan/incident-triage-copilot/pull/4) | docs(ai-log): add API-phase moments, times and the PR list | `feat/api` |
+| [#6](https://github.com/angel-jadan/incident-triage-copilot/pull/6) | feat(mcp): add a local MCP server so Claude can query incidents | `feat/mcp` |
