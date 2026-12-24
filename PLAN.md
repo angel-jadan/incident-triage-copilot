@@ -173,4 +173,5 @@ Branch: `feat/engine` from `main`. One commit per task, Conventional Commits mes
 ### Verification (Phase 3)
 - `python -m pytest`: 232 passed (218 before this phase; the API and CLI tests pass unchanged after the `views` refactor).
 - Manual: `python -m triage mcp alerts.jsonl` started as a real process by the SDK's stdio client: protocol `2026-07-28`, three tools, `ingest_stats` 350/0/87/241, `list_incidents(severity=sev1)` gives INC-030 with 54 alerts, `get_incident(INC-999)` is a tool error.
-- Not verified: the server inside Claude Code through `.mcp.json` (the implementing agent cannot attach a server to its own session).
+- The command of `.mcp.json` launched as written by the SDK's stdio client: with the environment on `PATH` it serves the three tools; without it, it exits with code 2 asking for `requirements-mcp.txt`.
+- Not verified: the server inside Claude Code itself (the implementing agent cannot attach a server to its own session).
