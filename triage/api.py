@@ -15,15 +15,11 @@ from starlette.exceptions import HTTPException
 from . import sessions
 from .engine import build_incidents
 from .models import Incident
-from .summary import summarize
+from .views import SEVERITIES, STATUSES, brief, detail as detail_of, report, select
 
 log = logging.getLogger("triage.api")
 
-SEVERITIES = ("SEV1", "SEV2", "SEV3", "SEV4")
-STATUSES = ("open", "resolved", "stale")
-
 MEDIA_TYPES = ("application/x-ndjson", "text/plain")
-MAX_PROBLEMS = 50
 # auto_error=False: a missing key must reach session() and get the common 401, not FastAPI's own error.
 _KEY_HEADER = APIKeyHeader(name="X-API-Key", auto_error=False)
 # The upload reads the raw body from the request, so the schema has to be told what that body is.
@@ -167,7 +163,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             sessions.commit(temp, settings.data_dir, digest)
         finally:
             temp.unlink(missing_ok=True)  # a rejected upload leaves nothing behind
-        return _report(alerts, incidents)
+        return report(alerts, incidents)
 
     def incidents_of(digest: str = Depends(session)) -> list[Incident]:
         """Incidents are never stored: each query rebuilds them from the session file."""
@@ -185,11 +181,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if status and status not in STATUSES:
             raise ApiError(422, "invalid_filter", "status must be one of open, resolved, stale")
         incidents = incidents_of(digest)
-        shown = [i for i in incidents if (not severity or i.severity == severity)
-                 and (not service or service.lower() in i.services)
-                 and (not status or i.status == status)]
-        shown.sort(key=lambda i: (i.severity, i.first_seen))  # same order as CLI list
-        return {"count": len(shown), "incidents": [_brief(i) for i in shown]}
+        shown = select(incidents, severity, service, status)  # same filter and order as CLI list
+        return {"count": len(shown), "incidents": [brief(i) for i in shown]}
 
     @app.get("/incidents/counts")  # declared before /incidents/{id} so "counts" is never read as an id
     def counts(incidents: list[Incident] = Depends(incidents_of)):
@@ -204,37 +197,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         inc = next((i for i in incidents if i.id == incident_id.upper()), None)
         if inc is None:
             raise ApiError(404, "incident_not_found", "no incident with that id in this session")
-        alerts = sorted(inc.alerts, key=lambda a: (a.timestamp, a.seq))
-        return {
-            **_brief(inc),
-            "severity_reason": inc.severity_reason,
-            "summary": summarize(inc),
-            # message is already sanitized by ingest; raw is deliberately left out
-            "alerts": [{"timestamp": a.timestamp.isoformat(), "service": a.service, "host": a.host, "check": a.check,
-                        "severity": a.severity, "message": a.message, "degraded": a.degraded} for a in alerts],
-        }
+        return detail_of(inc)
 
     return app
-
-
-def _brief(i: Incident) -> dict:
-    return {"id": i.id, "severity": i.severity, "status": i.status, "services": i.services, "hosts": i.hosts,
-            "first_seen": i.first_seen.isoformat(), "last_seen": i.last_seen.isoformat(),
-            "alert_count": i.alert_count, "flapping": i.flapping}
 
 
 def _count_lines(body: bytes) -> int:
     """Lines the parser will see: any newline style, trailing blank lines dropped (never fewer than it reads)."""
     return body.replace(b"\r\n", b"\n").replace(b"\r", b"\n").rstrip().count(b"\n") + 1
-
-
-def _report(alerts, incidents) -> dict:
-    problems = [{"line": a.seq + 1, "reason": r} for a in alerts for r in a.reasons]
-    return {
-        "alerts_read": len(alerts),
-        "degraded": sum(a.degraded for a in alerts),
-        "incidents": len(incidents),
-        "duplicates_collapsed": sum(i.duplicates for i in incidents),
-        "problems_total": len(problems),
-        "problems": problems[:MAX_PROBLEMS],
-    }
