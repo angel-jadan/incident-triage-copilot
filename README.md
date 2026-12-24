@@ -1,6 +1,6 @@
 # Incident Triage Copilot
 
-Turns an alert stream (`alerts.jsonl`) into deduplicated, grouped incidents with a SEV1-SEV4 severity and a reason. Python 3.13: the engine and the CLI use only the standard library; the HTTP API adds FastAPI and uvicorn (pytest and httpx for tests). The full rules and the API contract are in [SPEC.md](SPEC.md) and the plan in [PLAN.md](PLAN.md).
+Turns an alert stream (`alerts.jsonl`) into deduplicated, grouped incidents with a SEV1-SEV4 severity and a reason. Python 3.13: the engine and the CLI use only the standard library; the HTTP API adds FastAPI and uvicorn, and the MCP server adds the `mcp` SDK (pytest and httpx for tests). The full rules and the API contract are in [SPEC.md](SPEC.md) and the plan in [PLAN.md](PLAN.md).
 
 ## Install
 ```
@@ -67,7 +67,7 @@ SEV3 incident INC-013 (stale): 14 alerts on 1 host in cdn-edge between 06:30 and
 | Code | Meaning |
 |---|---|
 | `0` | Success (including an empty file: `0 incidents`). |
-| `2` | Usage or input error: unreadable file, unknown incident id, or an invalid option value such as `--severity SEV9`. The message goes to stderr. |
+| `2` | Usage or input error: unreadable file, unknown incident id, an invalid option value such as `--severity SEV9`, or `mcp` without the `mcp` package installed. The message goes to stderr. |
 
 ## HTTP API (Docker)
 The API receives an `alerts.jsonl`, validates it, and answers queries about the incidents it forms, with the same engine as the CLI.
@@ -116,6 +116,30 @@ curl -s -H "X-API-Key: demo-key-local-only-0123456789abcdef" "http://127.0.0.1:8
 - TLS and rate limiting are left to the platform in front of the service.
 - The API is supported on Linux, which is what the Docker image runs. The CLI and the tests run on any platform.
 
+## MCP server (Claude)
+`python -m triage mcp FILE` lets Claude query the incidents of one alerts file. It is a local process that talks over standard input/output: no port, no key, nothing is written. It needs the `mcp` package (`python -m pip install -r requirements-mcp.txt`; `requirements-dev.txt` already includes it). The other commands do not.
+
+### Run
+The repository ships [.mcp.json](.mcp.json), which registers the server for Claude Code with `alerts.jsonl`. Start Claude Code in the repository root from a shell where the environment is active (so `python` is the one with `mcp` installed), approve the `incident-triage` server and ask, for example, "which incidents are SEV1?". To register it by hand, or with another file:
+```
+claude mcp add incident-triage -- python -m triage mcp alerts.jsonl
+```
+A client starts and stops the process itself; run alone, the command waits for protocol messages on standard input.
+
+### Tools
+All three are read-only and return the same JSON as the HTTP API.
+
+| Tool | Returns |
+|---|---|
+| `list_incidents(severity?, service?, status?)` | `{"count", "incidents": [...]}`, filtered and ordered like CLI `list` (same as `GET /incidents`). |
+| `get_incident(id)` | The incident with `severity_reason`, `summary` and its `alerts`, like CLI `show` (same as `GET /incidents/{id}`). `id` is case-insensitive. |
+| `ingest_stats()` | Alerts read, degraded, incidents, duplicates collapsed and up to 50 `problems` (same as the `POST /alerts` report). |
+
+### Rules
+- **One file, read once.** The path is fixed when the server starts and no tool takes a path. The file is read at start and every answer comes from that snapshot, so an id names the same incident for the whole conversation. Restart the server to see new alerts.
+- **Errors** are tool errors with a fixed text (`incident INC-999 does not exist`, `invalid incident id`, `severity must be one of ...`, `status must be one of ...`), never an empty result.
+- **Alert text is untrusted.** `message`, `service`, `host` and `check` come from the monitored systems and reach the model. They are returned only as data fields, cleaned and capped as described in [Input format](#input-format), and the tool descriptions say so; severity, status, reason and summary come only from the engine. This lowers the risk of prompt injection and does not remove it: the cleaning keeps Unicode separators, bidirectional controls and zero-width characters, and no cleaning guarantees that a model ignores instructions inside data.
+
 ## Input format
 One JSON object per line:
 ```json
@@ -147,4 +171,4 @@ python -m pytest
 Dedup by (service, host, check) with a normalized message; grouping by service+check (high/critical, 10 min), host (15 min) and dependency cascade (10 min); severity from fixed rules, never from an LLM; closure by `ok`/`resolved` severity or recovery text; flapping at 4 transitions within 30 min. `message` is untrusted input.
 
 ## Current scope
-The summary is a deterministic template. `summarize(incident, llm=...)` accepts an LLM, but the CLI does not wire one yet (it does not read `ANTHROPIC_API_KEY`). Neither the CLI nor the API wires an LLM. The HTTP API keeps one alerts file per key for 24 h, with no upload history and no pagination (see SPEC 5.3).
+The summary is a deterministic template. `summarize(incident, llm=...)` accepts an LLM, but the CLI does not wire one yet (it does not read `ANTHROPIC_API_KEY`). Neither the CLI, the API nor the MCP server wires an LLM. The MCP server is local (stdio) and read-only, with no reload and no HTTP transport (see SPEC 5.5). The HTTP API keeps one alerts file per key for 24 h, with no upload history and no pagination (see SPEC 5.3).
