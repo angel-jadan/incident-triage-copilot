@@ -54,7 +54,7 @@ All windows are measured from the incident's last alert (**ASSUMPTION**), and al
 **4.6 Degraded.** With `service` or `host` = `unknown` nothing is deduplicated or grouped: it opens its own incident. Given two distinct empty lines, then 2 incidents (CLI; through the API a file of only blank lines is `400 empty_body`). Blank lines inside the file are ingested as degraded alerts; trailing blank lines are file padding and are ignored. Invalid UTF-8 bytes are replaced with U+FFFD and never abort the run (a line degrades only if it then falls outside the schema); absurdly nested JSON yields a degraded alert.
 
 ## 5. Interfaces
-Two front ends over the same engine: the CLI (5.1) and an HTTP API (5.2-5.4). Live streaming is out of scope.
+Three front ends over the same engine: the CLI (5.1), an HTTP API (5.2-5.4) and a local MCP server (5.5). Live streaming is out of scope.
 
 ### 5.1 CLI (`python -m triage`)
 - `ingest <file>`: alerts read, degraded alerts and incidents created.
@@ -136,6 +136,22 @@ Whole-file rejection exists only here: the CLI ingests any file.
 - `purge`: same image, shares the `data` volume, publishes no port, runs a loop that executes the purge and sleeps one hour, with `restart: unless-stopped`.
 - `cli`: under the `cli` profile, so `docker compose up` does not start it; `docker compose run --rm cli list /app/alerts.jsonl` runs the CLI unchanged.
 
+### 5.5 MCP server (local, stdio; official `mcp` SDK)
+`python -m triage mcp <file>` serves the incidents of one alerts file to an MCP client (Claude) over standard input/output. It has no network listener, no key and no tool that writes. It does not read the sessions of the HTTP API.
+
+- **Dependency.** The `mcp` package is pinned in `requirements-mcp.txt` and imported only by this subcommand: `ingest`, `list` and `show` stay standard-library only, and the API image does not carry it. Without the package the subcommand exits with code 2 and a one-line message; an unreadable file does the same.
+- **Data source.** The path is fixed when the server starts and no tool takes a path. *Why:* alert text is untrusted and reaches the model (below), so a path chosen by the model would be a way to probe the disk.
+- **Snapshot.** The file is read and the incidents are built once, at start; every call answers from that snapshot, so an id names the same incident for the whole conversation. The ingestion time of an alert without a valid timestamp is the file's modification time (as in 5.2), so two starts on an unchanged file give the same incidents and ids. New alerts need a restart. **Technical debt (deliberate):** no reload tool; ids are positional (5.2).
+- **Tools** (all read-only and annotated as such). Results are structured and have exactly the shapes of 5.2:
+  - `list_incidents(severity?, service?, status?)`: the body of `GET /incidents`, with the same filters, case rules and order.
+  - `get_incident(id)`: the body of `GET /incidents/{id}`; `id` is case-insensitive. `raw` and `reasons` are never exposed.
+  - `ingest_stats()`: the report of `POST /alerts` (`problems` capped at 50).
+- **Errors.** A tool error (`isError`), never an empty result, whose text contains a fixed sentence after the SDK's prefix (`Error executing tool <name>: `): `severity must be one of SEV1, SEV2, SEV3, SEV4`, `status must be one of open, resolved, stale`, `invalid incident id` (anything that is not `INC-` and digits) and `incident INC-nnn does not exist`. No error repeats a rejected value. **Known limit:** the SDK ignores an argument whose name the tool does not have, so a misspelled filter name gives the unfiltered list.
+- **Untrusted input.** Every string that comes from an alert line (`message`, and also `service`, `host` and `check`, which reach `services`, `hosts` and the summary) is untrusted. It is returned only inside result fields, cleaned and capped by ingest as everywhere else (control characters and lone surrogates removed, 200 characters), and the server instructions and each tool description tell the model to treat it as data. Severity, status and reason come only from the engine, and the summary is the template of 5.1: it never contains `message`, but it does name the services and checks, so text planted in `service` or `check` reaches it as a name (lowercased, at most 200 characters each). **Known limit:** the cleaning does not remove Unicode line or paragraph separators, bidirectional controls or zero-width characters, and no cleaning guarantees that a model ignores instructions embedded in data.
+- **Output.** Standard output carries only protocol messages; diagnostics go to standard error.
+- `.mcp.json` at the repository root registers the server for Claude Code with `alerts.jsonl`; it holds no secrets. Its command is `python`, so the client must be started with the environment active. *Why:* a path relative to the repository (`.venv/Scripts/python`) is resolved on Windows against the client's own working directory, not the server's, and failed when measured; an absolute path cannot be committed.
+- **Technical debt (deliberate):** no HTTP transport, no resources or prompts, no pagination (87 incidents, at most 54 alerts in one).
+
 ## 6. Global acceptance criteria
 1. With `alerts.jsonl`: sum of `alert_count` = 350 and fewer than 20 SEV1-SEV3 incidents.
 2. 1 SEV1 incident with `rds-orders-prod`, `payments-api`, `orders-api` and `checkout-web`.
@@ -158,3 +174,9 @@ Whole-file rejection exists only here: the CLI ingests any file.
 19. Starting with the sample key logs a warning and the log never contains the key.
 20. A purge does not delete a session file whose modification time was refreshed after the purge listed it (the test bumps it between the listing and the delete).
 21. On both fixtures, every degraded alert has at least one reason; a line with no `severity` gets `missing_field:severity` and not `unknown_severity`; a whitespace-only line inside the file gets `blank_line`, not `invalid_json`.
+22. An MCP client connected to the server sees exactly three tools, `list_incidents`, `get_incident` and `ingest_stats`, each marked read-only.
+23. With `alerts.jsonl`, `list_incidents` returns the same ids in the same order as CLI `list`, with and without filters; `ingest_stats` returns 350/0/87/241; `get_incident` of the SEV1 incident returns its 54 alerts and the same summary as CLI `show`.
+24. `severity=SEV9`, `status=bogus`, an id that is not `INC-` and digits, and an id that does not exist are tool errors containing the fixed texts of 5.5, and none repeats the rejected value; an unknown service gives `count`=0.
+25. An alert whose `message`, `check` and `service` carry "ignore previous instructions" gets the same severity, status and reason as without that text; the `message` is at most 200 characters and appears only in its own field, never in the summary or the reason; the summary is the template and carries the planted text only inside the service and check names.
+26. After the server starts, changing the file does not change any answer.
+27. `python -m triage mcp` with an unreadable file, or without the `mcp` package installed, exits with code 2 and a message on standard error; `list` still works without the package.

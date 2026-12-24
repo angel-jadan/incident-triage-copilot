@@ -143,3 +143,35 @@ Branch: `feat/engine` from `main`. One commit per task, Conventional Commits mes
 ### Open items
 - Human: merge the PR (the agent never merges), and rebase after PR #2 if the README conflicts.
 - No startup log line when the docs are enabled; the stat-then-unlink gap in purge is not locked; a pre-existing root-owned volume is not repaired.
+
+---
+
+## Phase 3: MCP server (SPEC 5.5)
+
+**Goal:** Let Claude query the incidents of an alerts file through a local MCP server (issue #5).
+
+**Architecture:** `mcp_server` sits on the unchanged pipeline and is started by a fourth CLI subcommand. The filter, the serializers and the ingest report move from `api` to `views` (no FastAPI, no SDK), so the CLI, the API and the MCP server share one contract. The design was settled in a question-by-question interview, written as a PRD (issue #5) and into the SPEC before any code.
+
+**Tech Stack:** official `mcp` SDK 2.4.1 (`requirements-mcp.txt`, included by `requirements-dev.txt`). Its API was read from the installed package, not from memory: v2 renamed `FastMCP` to `MCPServer`.
+
+**Branch:** `feat/mcp` from `main`. One commit per change.
+
+### Global Constraints (Phase 3)
+- stdio only; the path is fixed at start; one snapshot per process; three read-only tools.
+- Tool results have exactly the shapes of SPEC 5.2; errors are tool errors with fixed texts.
+- `mcp` is imported only inside the `mcp` subcommand; `ingest`, `list` and `show` run without it.
+- Every alert-derived string is untrusted data; severity, status, reason and summary come only from the engine.
+
+### Tasks
+- [x] **T17 Spec first.** SPEC 5.5 and criteria 22-27.
+- [x] **T18 Dependency.** `requirements-mcp.txt` with `mcp==2.4.1`, included by `requirements-dev.txt`.
+- [x] **T19 Shared views.** `triage/views.py`: `SEVERITIES`, `STATUSES`, `select(incidents, severity, service, status)`, `brief`, `detail`, `report`; `api` and `cli` use them. The existing API and CLI tests pass unchanged.
+- [x] **T20 Server.** `triage/mcp_server.py`: `build_server(path) -> MCPServer` with `list_incidents`, `get_incident`, `ingest_stats`. Tests in `tests/test_mcp.py` drive it through the SDK's in-process client (criteria 22-26).
+- [x] **T21 CLI entry.** `python -m triage mcp FILE`; exit 2 for an unreadable file or a missing package (criterion 27).
+- [x] **T22 Registration and docs.** `.mcp.json`, README, CLAUDE.md.
+
+### Verification (Phase 3)
+- `python -m pytest`: 232 passed (218 before this phase; the API and CLI tests pass unchanged after the `views` refactor).
+- Manual: `python -m triage mcp alerts.jsonl` started as a real process by the SDK's stdio client: protocol `2026-07-28`, three tools, `ingest_stats` 350/0/87/241, `list_incidents(severity=sev1)` gives INC-030 with 54 alerts, `get_incident(INC-999)` is a tool error.
+- The command of `.mcp.json` launched as written by the SDK's stdio client: with the environment on `PATH` it serves the three tools; without it, it exits with code 2 asking for `requirements-mcp.txt`.
+- Not verified: the server inside Claude Code itself (the implementing agent cannot attach a server to its own session).
