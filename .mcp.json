@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "incident-triage": {
+      "command": "python",
+      "args": ["-m", "triage", "mcp", "alerts.jsonl"]
+    }
+  }
+}

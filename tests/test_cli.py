@@ -113,3 +113,20 @@ def test_counts_use_singular_for_one_and_plural_otherwise(tmp_path, capsys):
     two = write(tmp_path, [row(0, "web", "h1", "c", "high", "disk 91%"), row(1, "web", "h1", "c", "high", "disk 95%")])
     assert main(["ingest", two]) == 0
     assert capsys.readouterr().out.strip() == "2 alerts read, 0 degraded, 1 incident (1 duplicate collapsed)"
+
+
+def test_mcp_unreadable_file_exits_2(tmp_path, capsys):
+    assert main(["mcp", str(tmp_path / "missing.jsonl")]) == 2
+    out, err = capsys.readouterr()
+    assert "could not read" in err and out == ""  # stdout belongs to the protocol
+
+
+def test_mcp_without_the_package_exits_2_and_list_still_works(monkeypatch, capsys):
+    # What an environment without the SDK looks like; submodules too, or an earlier test's import would be reused.
+    for name in ["mcp", *(m for m in list(sys.modules) if m.startswith("mcp."))]:
+        monkeypatch.setitem(sys.modules, name, None)
+    monkeypatch.delitem(sys.modules, "triage.mcp_server", raising=False)
+    assert main(["mcp", "alerts.jsonl"]) == 2
+    out, err = capsys.readouterr()
+    assert "requirements-mcp.txt" in err and out == ""
+    assert main(["list", "alerts.jsonl", "--severity", "SEV1"]) == 0

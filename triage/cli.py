@@ -5,6 +5,7 @@ from .engine import build_incidents
 from .ingest import load_alerts
 from .summary import summarize
 from .text import plural
+from .views import SEVERITIES, STATUSES, select
 
 
 def _load(path):
@@ -14,6 +15,24 @@ def _load(path):
         print(f"error: could not read {path}: {e.strerror}", file=sys.stderr)
         return None, None
     return alerts, build_incidents(alerts)
+
+
+def _serve(path) -> int:
+    """Run the MCP server over stdio until the client closes it (SPEC 5.5)."""
+    try:
+        from .mcp_server import build_server  # the only command that needs the mcp package
+    except ModuleNotFoundError as e:
+        if (e.name or "").split(".")[0] != "mcp":
+            raise
+        print("error: the MCP server needs the mcp package: python -m pip install -r requirements-mcp.txt", file=sys.stderr)
+        return 2
+    try:
+        server = build_server(path)
+    except OSError as e:
+        print(f"error: could not read {path}: {e.strerror}", file=sys.stderr)
+        return 2
+    server.run("stdio")
+    return 0
 
 
 def _row(i):
@@ -26,13 +45,16 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("ingest", help="process a .jsonl file and report counts").add_argument("file")
     ls = sub.add_parser("list", help="list incidents")
     ls.add_argument("file")
-    ls.add_argument("--severity", type=str.upper, choices=["SEV1", "SEV2", "SEV3", "SEV4"])
+    ls.add_argument("--severity", type=str.upper, choices=SEVERITIES)
     ls.add_argument("--service")
-    ls.add_argument("--status", choices=["open", "resolved", "stale"])
+    ls.add_argument("--status", choices=STATUSES)
     sh = sub.add_parser("show", help="show one incident with its alerts")
     sh.add_argument("file")
     sh.add_argument("id")
+    sub.add_parser("mcp", help="serve the incidents of a file to an MCP client over stdio").add_argument("file")
     args = p.parse_args(argv)
+    if args.cmd == "mcp":
+        return _serve(args.file)  # before stdout is touched: it belongs to the protocol
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")  # an odd message must not crash the output
@@ -45,10 +67,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{plural(len(alerts), 'alert')} read, {sum(a.degraded for a in alerts)} degraded, "
               f"{plural(len(incidents), 'incident')} ({plural(dup, 'duplicate')} collapsed)")
     elif args.cmd == "list":
-        shown = [i for i in incidents if (not args.severity or i.severity == args.severity)
-                 and (not args.service or args.service.lower() in i.services)
-                 and (not args.status or i.status == args.status)]
-        for i in sorted(shown, key=lambda i: (i.severity, i.first_seen)):
+        shown = select(incidents, args.severity or "", args.service or "", args.status or "")
+        for i in shown:
             print(_row(i))
         print(plural(len(shown), "incident"))
     else:
